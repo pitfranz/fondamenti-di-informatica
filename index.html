@@ -4,32 +4,94 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fondamenti di informatica</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('guida-tema');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@500;600&display=swap">
   <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070707;
+      --ink: #d5d1c7;
+      --zone: #0e0e0d;
+      --line: #2b2a27;
+      --action: rgba(213, 209, 199, .08);
+      --hover: rgba(213, 209, 199, .16);
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #faf8f3;
+      --ink: #25231e;
+      --zone: #f0ede5;
+      --line: #c9c4b8;
+      --action: rgba(37, 35, 30, .08);
+      --hover: rgba(37, 35, 30, .16);
+    }
     * { box-sizing: border-box }
-    body { margin: 0; background: #101520; color: #eef2fa; font: 1rem/1.5 system-ui, sans-serif }
-    header, main { max-width: 76rem; margin: auto; padding: 1rem clamp(1rem, 3vw, 2rem) }
-    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; border-bottom: 1px solid #364153 }
-    h1 { margin: 0; font-size: clamp(1.3rem, 4vw, 2rem) }
-    h2 { margin: 0; font-size: 1.15rem }
-    a { color: #a9d8ff; text-underline-offset: .2em }
-    .guide { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; margin-bottom: .85rem }
-    object { display: block; width: 100%; height: 78dvh; min-height: 26rem; border: 1px solid #364153; border-radius: .5rem; background: #192130 }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "IBM Plex Mono", ui-monospace, monospace }
+    ::selection { background: var(--ink); color: var(--bg) }
+    header { border-bottom: 1px solid var(--line) }
+    .wrap { max-width: 1400px; margin: auto; padding: 18px max(16px, 2.5vw) }
+    .bar, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+    .bar { justify-content: space-between; gap: 14px }
+    h1, h2 { margin: 0; font: 600 1.15rem/1.15 Sora, system-ui, sans-serif; letter-spacing: -.02em }
+    h1 { font-size: clamp(1.45rem, 3vw, 2.1rem) }
+    .action {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+      border: 0; border-left: 2px solid var(--ink); border-radius: 0;
+      background: var(--action); color: var(--ink); cursor: pointer; text-decoration: none;
+      font: 500 12px/1.35 "IBM Plex Mono", ui-monospace, monospace;
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .action[hidden] { display: none }
+    .action:hover { background: var(--hover) }
+    .primary { background: var(--ink); color: var(--bg) }
+    .primary:hover { background: var(--bg); color: var(--ink) }
+    .action:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px }
+    .guide { margin-bottom: 14px }
+    object { display: block; width: 100%; height: 78dvh; min-height: 26rem; border: 1px solid var(--line); background: var(--zone) }
+    object p { padding: 0 14px }
   </style>
 </head>
 <body>
   <header>
-    <h1>Fondamenti di informatica</h1>
-    <nav aria-label="Navigazione del sito"><a href="macchina-di-von-neumann.html">Macchina di Von Neumann →</a></nav>
+    <div class="wrap bar">
+      <h1>Fondamenti di informatica</h1>
+      <nav class="actions" aria-label="Navigazione del sito">
+        <a class="action" href="macchina-di-von-neumann.html">Macchina di Von Neumann →</a>
+        <button class="action" id="theme-toggle" type="button" aria-pressed="false" hidden>Tema chiaro</button>
+      </nav>
+    </div>
   </header>
-  <main>
-    <div class="guide">
+  <main class="wrap">
+    <div class="bar guide">
       <h2>Guida di studio</h2>
-      <a href="guida-di-studio.pdf" target="_blank" rel="noopener">Apri il PDF</a>
-      <a href="guida-di-studio.pdf" download>Scarica il PDF</a>
+      <div class="actions">
+        <a class="action primary" href="guida-di-studio.pdf" target="_blank" rel="noopener">Apri il PDF</a>
+        <a class="action" href="guida-di-studio.pdf" download>Scarica il PDF</a>
+      </div>
     </div>
     <object data="guida-di-studio.pdf" type="application/pdf" aria-label="Guida di studio di Fondamenti di informatica">
-      <p><a href="guida-di-studio.pdf">Leggi la guida di studio in PDF</a></p>
+      <p><a class="action primary" href="guida-di-studio.pdf">Leggi la guida in PDF</a></p>
     </object>
   </main>
+  <script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const page = document.documentElement;
+    themeToggle.setAttribute('aria-pressed', String(page.dataset.theme === 'light'));
+    themeToggle.hidden = false;
+    themeToggle.addEventListener('click', () => {
+      const light = page.dataset.theme !== 'light';
+      page.dataset.theme = light ? 'light' : 'dark';
+      themeToggle.setAttribute('aria-pressed', String(light));
+      try {
+        localStorage.setItem('guida-tema', page.dataset.theme);
+      } catch {}
+    });
+  </script>
 </body>
 </html>
