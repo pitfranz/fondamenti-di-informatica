@@ -25,7 +25,7 @@ code,pre,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body><nav aria-label="Navigazione del sito" style="padding:12px 20px"><a href="./" style="color:inherit">← Guida di studio</a></nav>
+<body><nav class="site-nav" aria-label="Navigazione del sito"><div class="wrap"><a class="site-back" href="./">← Torna alla guida di studio</a></div></nav>
 <style>
 header{border-bottom:2px solid var(--line)}
 header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-top:18px;padding-bottom:14px}
@@ -177,6 +177,10 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 body{font:15px/1.6 "IBM Plex Mono",ui-monospace,monospace;background:var(--bg);color:var(--ink)}
 h1,h2,header h1,#chead h2{font-family:Sora,"IBM Plex Mono",sans-serif;font-weight:600;letter-spacing:-.02em}
 ::selection{background:var(--ink);color:var(--bg)}
+.site-nav{padding:10px 0;border-bottom:1px solid var(--line)}
+.site-back{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-left:2px solid var(--ink);background:var(--f);color:var(--ink);text-decoration:none;font:500 12px/1.35 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.site-back:hover{background:rgba(213,209,199,.16)}
+.site-back:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 button{border:0;border-left:2px solid var(--ink);border-radius:0;background:var(--f);font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:0 18px}
 button:hover{background:rgba(213,209,199,.16);color:var(--ink)}
 .pri{background:var(--ink);color:var(--bg);border-left-color:var(--ink)}
