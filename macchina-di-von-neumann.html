@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#070707">
+
+  <script>
+    try {
+      const theme = localStorage.getItem('guida-tema');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
 <title>Macchina di Von Neumann</title>
 <meta name="claude:search" content="Simulatore della macchina di Von Neumann per Fondamenti di informatica, con 100 sfide che si correggono da sole. Si scrive il programma con LOAD, STORE, ADD, SUB, MULT, DIV, READ, WRITE e i salti, lo si esegue passo passo inserendo i numeri a ogni READ e guardando accumulatore e celle di memoria, e lo si verifica sui casi di test. Pagina scura da terminale, con testo color carta in caratteri monospaziati, una griglia di 100 caselle per scegliere le sfide, editor e pannello della macchina.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +31,7 @@ code,pre,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body><nav class="site-nav" aria-label="Navigazione del sito"><div class="wrap"><a class="site-back" href="./">← Torna alla guida di studio</a></div></nav>
+<body><nav class="site-nav" aria-label="Navigazione del sito"><div class="wrap"><a class="site-back" href="./">← Torna alla guida di studio</a><button type="button" id="theme-toggle" aria-pressed="false" hidden>Tema chiaro</button></div></nav>
 <style>
 header{border-bottom:2px solid var(--line)}
 header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-top:18px;padding-bottom:14px}
@@ -173,7 +179,11 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 </section>
 </main>
 <style>
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#070707;--ink:#d5d1c7;--mut:#8b877e;--zone:#0e0e0d;--line:#2b2a27;--soft:#1d1c1a;--co:#d5d1c7;--ok:#a8d5a2;--bad:#ff7b66;--hl:rgba(213,209,199,.13);--f:rgba(213,209,199,.08)}
+:root,:root[data-theme=dark]{color-scheme:dark;--bg:#070707;--ink:#d5d1c7;--mut:#8b877e;--zone:#0e0e0d;--line:#2b2a27;--soft:#1d1c1a;--co:#d5d1c7;--ok:#a8d5a2;--bad:#ff7b66;--hl:rgba(213,209,199,.13);--f:rgba(213,209,199,.08)}
+:root[data-theme=light]{color-scheme:light;--bg:#faf8f3;--ink:#25231e;--mut:#625d51;--zone:#f0ede5;--line:#c9c4b8;--soft:#e1dccf;--co:#25231e;--ok:#216c39;--bad:#a62d20;--hl:rgba(37,35,30,.13);--f:rgba(37,35,30,.08)}
+.site-nav .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+:root[data-theme=light] button:hover,:root[data-theme=light] .site-back:hover{background:#e8e3d8}
+:root[data-theme=light] .pri:hover{border-color:var(--ink);color:var(--ink)}
 body{font:15px/1.6 "IBM Plex Mono",ui-monospace,monospace;background:var(--bg);color:var(--ink)}
 h1,h2,header h1,#chead h2{font-family:Sora,"IBM Plex Mono",sans-serif;font-weight:600;letter-spacing:-.02em}
 ::selection{background:var(--ink);color:var(--bg)}
@@ -578,5 +588,20 @@ $('bnext').addEventListener('click',()=>go(cur+1));
 progress();show();setMode(mode);
 }
 </script>
+
+  <script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const page = document.documentElement;
+    themeToggle.setAttribute('aria-pressed', String(page.dataset.theme === 'light'));
+    themeToggle.hidden = false;
+    themeToggle.addEventListener('click', () => {
+      const light = page.dataset.theme !== 'light';
+      page.dataset.theme = light ? 'light' : 'dark';
+      themeToggle.setAttribute('aria-pressed', String(light));
+      try {
+        localStorage.setItem('guida-tema', page.dataset.theme);
+      } catch {}
+    });
+  </script>
 </body>
 </html>

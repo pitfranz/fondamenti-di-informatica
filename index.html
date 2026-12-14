@@ -53,8 +53,8 @@
     .primary:hover { background: var(--bg); color: var(--ink) }
     .action:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px }
     .guide { margin-bottom: 14px }
-    object { display: block; width: 100%; height: 78dvh; min-height: 26rem; border: 1px solid var(--line); background: var(--zone) }
-    object p { padding: 0 14px }
+    .pages { list-style: none; padding: 0; margin: 0 auto; max-width: 62rem; display: grid; gap: 16px }
+    .pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: white }
   </style>
 </head>
 <body>
@@ -75,9 +75,24 @@
         <a class="action" href="guida-di-studio.pdf" download>Scarica il PDF</a>
       </div>
     </div>
-    <object data="guida-di-studio.pdf" type="application/pdf" aria-label="Guida di studio di Fondamenti di informatica">
-      <p><a class="action primary" href="guida-di-studio.pdf">Leggi la guida in PDF</a></p>
-    </object>
+    <ol class="pages" aria-label="Pagine della guida di studio">
+      <li><img src="guida-pagina-01.jpg" width="1192" height="1686" alt="Pagina 1 di 16 della guida di studio" decoding="async"></li>
+      <li><img src="guida-pagina-02.jpg" width="1192" height="1686" alt="Pagina 2 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-03.jpg" width="1192" height="1686" alt="Pagina 3 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-04.jpg" width="1192" height="1686" alt="Pagina 4 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-05.jpg" width="1192" height="1686" alt="Pagina 5 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-06.jpg" width="1192" height="1686" alt="Pagina 6 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-07.jpg" width="1192" height="1686" alt="Pagina 7 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-08.jpg" width="1192" height="1686" alt="Pagina 8 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-09.jpg" width="1192" height="1686" alt="Pagina 9 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-10.jpg" width="1192" height="1686" alt="Pagina 10 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-11.jpg" width="1192" height="1686" alt="Pagina 11 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-12.jpg" width="1192" height="1686" alt="Pagina 12 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-13.jpg" width="1192" height="1686" alt="Pagina 13 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-14.jpg" width="1192" height="1686" alt="Pagina 14 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-15.jpg" width="1192" height="1686" alt="Pagina 15 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+      <li><img src="guida-pagina-16.jpg" width="1192" height="1686" alt="Pagina 16 di 16 della guida di studio" loading="lazy" decoding="async"></li>
+    </ol>
   </main>
   <script>
     const themeToggle = document.getElementById('theme-toggle');
