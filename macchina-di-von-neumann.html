@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070707">
+<title>Macchina di Von Neumann</title>
+<meta name="claude:search" content="Simulatore della macchina di Von Neumann per Fondamenti di informatica, con 100 sfide che si correggono da sole. Si scrive il programma con LOAD, STORE, ADD, SUB, MULT, DIV, READ, WRITE e i salti, lo si esegue passo passo inserendo i numeri a ogni READ e guardando accumulatore e celle di memoria, e lo si verifica sui casi di test. Pagina scura da terminale, con testo color carta in caratteri monospaziati, una griglia di 100 caselle per scegliere le sfide, editor e pannello della macchina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#ededed);--mut:light-dark(#5c5c5c,#a3a3a3);--zone:light-dark(#f2f2f0,#1c1c1c);--line:light-dark(#111111,#ededed);--soft:light-dark(#d4d4d0,#3a3a3a);--co:light-dark(#0038e0,#6f8dff);--ok:light-dark(#0a7a32,#5fd38d);--bad:light-dark(#d01f0f,#ff7563);--hl:light-dark(#fff27a,#4d4512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+code,pre,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.scroll{overflow-x:auto}
+.wrap{max-width:1400px;margin:0 auto;padding:0 max(16px,2.5vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><nav aria-label="Navigazione del sito" style="padding:12px 20px"><a href="./" style="color:inherit">← Guida di studio</a></nav>
+<style>
+header{border-bottom:2px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-top:18px;padding-bottom:14px}
+header h1{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.02em}
+header p{margin:0;color:var(--mut)}
+#progtxt{font:600 clamp(22px,2.6vw,30px) "IBM Plex Mono",monospace}
+#barfill{display:none}
+#mapw{border-bottom:2px solid var(--line);background:var(--zone)}
+#map{display:grid;gap:10px;padding-top:14px;padding-bottom:14px}
+#map .lvr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+#map .lvr span{font-size:14px;font-weight:600}
+#map .cells{display:flex;flex-wrap:wrap;gap:4px}
+#map button{width:34px;height:34px;min-height:0;padding:0;border-radius:6px;border:1px solid var(--soft);background:var(--bg);font:500 12px "IBM Plex Mono",monospace;color:var(--mut)}
+#map button.s{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#map button[aria-current=true]{outline:3px solid var(--co);outline-offset:1px;color:var(--ink);border-color:var(--ink)}
+#map button.s[aria-current=true]{color:var(--bg)}
+#map button:hover{border-color:var(--ink);color:var(--ink)}
+#map button.s:hover{color:var(--bg)}
+#map .tg{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--mut)}
+#map .tg i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--soft);vertical-align:-2px;margin-right:6px}
+#map .tg i.s{background:var(--ink);border-color:var(--ink)}
+@media(max-width:700px){#map .lvr{grid-template-columns:1fr;gap:4px}#map button{width:30px;height:30px}}
+</style>
+<header><div class="wrap"><div><h1>Macchina di Von Neumann</h1><p>100 sfide con correzione automatica, dalle prime istruzioni ai temi d'esame</p></div><div><span id="progtxt">0 / 100</span> <span style="color:var(--mut)">risolte</span><i id="barfill"></i></div></div></header>
+<div id="mapw"><nav id="map" class="wrap" aria-label="Sfide"></nav></div>
+<main class="wrap">
+<section id="work">
+<style>
+#work{padding:24px 0 48px;display:flex;flex-direction:column;gap:20px}
+#chead .lv{font:500 14px "IBM Plex Mono",monospace;color:var(--mut)}
+#chead h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.015em;margin:6px 0 10px}
+#ctext{margin:0;max-width:75ch;white-space:pre-line}
+#ex{margin-top:10px;font-size:15px;color:var(--mut)}
+#ex code{color:var(--ink);background:var(--zone);padding:2px 6px;border-radius:4px}
+#hint{margin-top:12px;padding:10px 14px;background:var(--hl);border-radius:8px;max-width:75ch;display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:hover{background:var(--co);border-color:var(--co);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.ed{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);height:460px}
+#gut{background:var(--zone);border-right:1px solid var(--soft);color:var(--mut);padding:12px 0;text-align:right;overflow:hidden;font:14px/22px "IBM Plex Mono",monospace;user-select:none;flex:none;width:3.6em}
+#gut div{padding-right:10px;height:22px}
+#gut .on{background:var(--hl);color:var(--ink);font-weight:600}
+#gut .er{color:var(--bad);font-weight:700}
+#code{flex:1;border:0;resize:none;padding:12px;font:14px/22px "IBM Plex Mono",monospace;white-space:pre;overflow:auto;background:transparent;outline-offset:-3px;tab-size:4}
+.cap{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<div id="chead">
+  <div class="lv" id="clv"></div>
+  <h2 id="ctitle"></h2>
+  <p id="ctext"></p>
+  <div id="ex"></div>
+  <div id="hint"></div>
+  <div class="tools">
+    <button class="pri" id="bcheck">Verifica</button>
+    <button id="brun">Esegui</button>
+    <button id="bstep">Passo</button>
+    <button id="breset">Ricomincia</button>
+    <button id="bhint">Suggerimento</button>
+    <button id="bnext">Sfida successiva</button>
+  </div>
+</div>
+<div class="grid">
+  <div>
+    <div class="ed"><div id="gut" aria-hidden="true"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Programma"></textarea></div>
+    <div class="cap">A sinistra c'è l'indirizzo di ogni istruzione: il numero davanti alla riga è facoltativo. Dopo l'argomento puoi scrivere un commento; le righe che iniziano con ; sono solo commenti. Il codice si salva da solo per ogni sfida.</div>
+  </div>
+<style>
+.mac{border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.mac h3{background:var(--ink);color:var(--bg);padding:9px 14px;font-size:15px}
+.regs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--line)}
+.regs div{padding:10px 14px;border-right:1px solid var(--soft)}
+.regs div:last-child{border-right:0}
+.regs span{display:block;font-size:13px;color:var(--mut)}
+.regs b{font:600 30px/1.2 "IBM Plex Mono",monospace}
+.mac .p{padding:10px 14px;border-bottom:1px solid var(--soft)}
+.mac .p:last-child{border-bottom:0}
+.mac label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+#inp{width:100%;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+#out{font:600 16px/1.6 "IBM Plex Mono",monospace;min-height:1.6em;word-break:break-word}
+#cur{font:14px "IBM Plex Mono",monospace}
+#msg{font-weight:600}
+#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}
+#mem{display:flex;flex-wrap:wrap;gap:6px;font:14px "IBM Plex Mono",monospace}
+#mem span{background:var(--zone);border:1px solid var(--soft);padding:3px 8px;border-radius:6px}
+#mem span.w{background:var(--hl);border-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 160px}
+.seg{gap:0}.seg button+button{border-left:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pask{background:var(--hl)}
+#gut .on{border-radius:0}
+#pask label{color:var(--ink);font-weight:600;font-size:14px}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+#rd{font-size:15px;word-break:break-word}
+</style>
+  <div class="mac">
+    <h3>Stato della macchina</h3>
+    <div class="regs"><div><span>Accumulatore</span><b id="racc">0</b></div><div><span>Prossima istruzione</span><b id="rpc">0</b></div><div><span>Passi</span><b id="rst">0</b></div></div>
+    <div class="p"><label>Come dare i numeri alla READ</label><div class="seg"><button id="mAsk" aria-pressed="true">Chiedimeli quando servono</button><button id="mList" aria-pressed="false">Lista preparata</button></div></div>
+    <div class="p" id="plist" hidden><label for="inp">Numeri in input, separati da virgole</label><input id="inp" inputmode="text"></div>
+    <div class="p" id="pask" hidden><label for="askv">La macchina esegue READ: inserisci un numero e premi Invia</label><form id="askf" class="askrow"><input id="askv" inputmode="numeric" autocomplete="off"><button class="pri" type="submit">Invia</button></form></div>
+    <div class="p"><label>Numeri letti finora</label><div id="rd" class="mono">—</div></div>
+    <div class="p"><label>Istruzione corrente</label><div id="cur">—</div></div>
+    <div class="p"><label>Output</label><div id="out">—</div></div>
+    <div class="p"><label>Celle di memoria usate</label><div id="mem">nessuna</div></div>
+    <div class="p"><div id="msg"></div></div>
+  </div>
+</div>
+<style>
+#res table{border-collapse:collapse;width:100%;font-size:14px}
+#res .scroll{border:2px solid var(--line);border-radius:12px}
+#res th,#res td{border-bottom:1px solid var(--soft);padding:8px 10px;text-align:left;vertical-align:top}
+#res th{background:var(--zone);font-weight:600}
+#res td.m{font-family:"IBM Plex Mono",monospace;word-break:break-word}
+#res .y{color:var(--ok);font-weight:700}#res .n{color:var(--bad);font-weight:700}
+#res h3{font-size:20px;margin-bottom:8px}
+#done{background:var(--ok);color:#fff;padding:14px 18px;border-radius:12px;font-weight:600;display:none}
+</style>
+<div id="done"></div>
+<div id="res"></div>
+<style>
+details{border:2px solid var(--line);border-radius:12px;padding:0 16px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:18px}
+#ref table{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:14px}
+#ref td{border-top:1px solid var(--soft);padding:7px 8px;vertical-align:top}
+#ref td:first-child{font-family:"IBM Plex Mono",monospace;white-space:nowrap;font-weight:600}
+</style>
+<details id="ref">
+  <summary>Le istruzioni della macchina</summary>
+  <div class="scroll"><table>
+    <tr><td>READ</td><td>Legge il prossimo numero dell'input e lo mette nell'accumulatore.</td></tr>
+    <tr><td>WRITE</td><td>Stampa l'accumulatore, che resta invariato.</td></tr>
+    <tr><td>LOAD x · LOAD= k</td><td>Mette nell'accumulatore il contenuto della cella x, oppure la costante k.</td></tr>
+    <tr><td>STORE x</td><td>Copia l'accumulatore nella cella x. Usa celle da 100 in su: quelle basse contengono il programma.</td></tr>
+    <tr><td>ADD · SUB · MULT · DIV</td><td>Operano tra accumulatore e una cella (ADD x) o una costante (ADD= k). DIV è intera e tronca verso lo zero, come in C.</td></tr>
+    <tr><td>BR x</td><td>Salta sempre all'istruzione x.</td></tr>
+    <tr><td>BEQ · BG · BGE · BL · BLE x</td><td>Salta a x se l'accumulatore è = 0, &gt; 0, ≥ 0, &lt; 0, ≤ 0; altrimenti prosegue.</td></tr>
+    <tr><td>END</td><td>Termina il programma.</td></tr>
+  </table></div>
+  <p class="cap" style="margin:0 0 14px">Istruzioni ricavate dalle soluzioni della raccolta di prove di Fondamenti di informatica (L. Baresi). Se il tuo corso usa nomi diversi, controlla le slide del professore. Una sfida è risolta quando il programma stampa esattamente i valori attesi su tutti i casi di test, senza errori e leggendo tutto l'input.</p>
+</details>
+</section>
+</main>
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#070707;--ink:#d5d1c7;--mut:#8b877e;--zone:#0e0e0d;--line:#2b2a27;--soft:#1d1c1a;--co:#d5d1c7;--ok:#a8d5a2;--bad:#ff7b66;--hl:rgba(213,209,199,.13);--f:rgba(213,209,199,.08)}
+body{font:15px/1.6 "IBM Plex Mono",ui-monospace,monospace;background:var(--bg);color:var(--ink)}
+h1,h2,header h1,#chead h2{font-family:Sora,"IBM Plex Mono",sans-serif;font-weight:600;letter-spacing:-.02em}
+::selection{background:var(--ink);color:var(--bg)}
+button{border:0;border-left:2px solid var(--ink);border-radius:0;background:var(--f);font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:0 18px}
+button:hover{background:rgba(213,209,199,.16);color:var(--ink)}
+.pri{background:var(--ink);color:var(--bg);border-left-color:var(--ink)}
+.pri:hover{background:#fff;color:var(--bg);border-color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+header{border-bottom:1px solid var(--line)}
+header p,#chead .lv,.mac label,.mac h3,.regs span,#map .lvr span,#map .tg,summary,.cap,#res th,#mac-mode{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:500}
+header p{color:var(--mut)}
+.cap{text-transform:none;letter-spacing:0;font-size:12px;color:var(--mut)}
+#progtxt{font:500 clamp(22px,2.6vw,30px) "IBM Plex Mono",monospace;letter-spacing:.02em}
+#mapw{background:var(--bg);border-bottom:1px solid var(--line)}
+#map .lvr span{color:var(--mut)}
+#map button{border:1px solid var(--line);border-radius:0;background:transparent;color:var(--mut);font-size:11px;letter-spacing:0;padding:0}
+#map button:hover{border-color:var(--ink);color:var(--ink);background:transparent}
+#map button.s{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#map button[aria-current=true]{outline:1px solid var(--ink);outline-offset:2px;color:var(--ink)}
+#map button.s[aria-current=true]{color:var(--bg)}
+#map .tg i{border-radius:0;border-color:var(--line)}#map .tg i.s{background:var(--ink)}
+#chead .lv{color:var(--mut)}
+#ctext{font-size:15px}
+#ex code{background:var(--f);border-radius:0}
+#hint{background:var(--f);border-left:2px solid var(--ink);border-radius:0;font-size:14px}
+.ed,.mac,details,#res .scroll{border:1px solid var(--line);border-radius:0}
+#gut{background:var(--zone);border-right:1px solid var(--line)}
+#gut .on{background:var(--hl);color:var(--ink)}
+#code{color:var(--ink);caret-color:var(--ink)}
+.mac h3{background:transparent;color:var(--mut);border-bottom:1px solid var(--line);padding:10px 14px}
+.regs{border-bottom:1px solid var(--line)}.regs div{border-right:1px solid var(--line)}
+.regs b{font-weight:500;font-size:30px}
+.mac .p{border-bottom:1px solid var(--line)}
+#inp,.askrow input{border:1px solid var(--line);border-radius:0;background:var(--zone)}
+.seg button{border-left:2px solid var(--line)}.seg button+button{border-left:2px solid var(--line)}
+.seg button,.seg button:first-child,.seg button:last-child{border-radius:0}
+.seg button[aria-pressed=true]{background:var(--f);color:var(--ink);border-left-color:var(--ink)}
+.seg{gap:6px}
+#pask{background:var(--hl)}
+#pask label{font-size:11px}
+#mem span{background:var(--f);border:0;border-radius:0}
+#mem span.w{background:var(--ink);color:var(--bg)}
+#msg{font-size:13px}#msg:not(:empty)::before{content:"[ .. ] "}#msg.ok::before{content:"[ OK ] "}#msg.bad::before{content:"[ ERR ] "}
+#res table{border:0}#res th{background:var(--zone);color:var(--mut)}#res th,#res td{border-bottom:1px solid var(--line)}
+#res h3{font-family:Sora,sans-serif;font-size:18px}
+#done{background:transparent;border:1px solid var(--ok);border-left:2px solid var(--ok);color:var(--ok);border-radius:0;font-size:14px}
+#ref td{border-top:1px solid var(--line)}
+</style>
+<script>
+// ---- Motore della macchina di Von Neumann ----
+const OPS = {READ:0,WRITE:0,END:0,LOAD:1,STORE:1,ADD:1,SUB:1,MULT:1,DIV:1,BR:1,BEQ:1,BG:1,BGE:1,BL:1,BLE:1};
+const IMM = {LOAD:1,ADD:1,SUB:1,MULT:1,DIV:1};
+
+function parse(src){
+  const prog=[], errs=[], lineOf=[];
+  src.split('\n').forEach((raw,ln)=>{
+    let s=raw.replace(/\t/g,' ').trim();
+    if(!s||s.startsWith(';')||s.startsWith('//')||s.startsWith('#')) return;
+    s=s.split('//')[0].split(';')[0].split('#')[0].trim();
+    if(!s) return;
+    const t=s.split(/\s+/); let k=0, addr=null;
+    if(/^-?\d+$/.test(t[0])){ addr=parseInt(t[0],10); k=1; }
+    if(k>=t.length){ errs.push({ln,msg:'manca l\'istruzione dopo il numero'}); return; }
+    let op=t[k].toUpperCase(), imm=false; k++;
+    if(op.endsWith('=')){ imm=true; op=op.slice(0,-1); }
+    else if(op.includes('=')){ const [a,b]=op.split('='); op=a; imm=true; t.splice(k,0,b); }
+    if(!(op in OPS)){ errs.push({ln,msg:'istruzione sconosciuta "'+t[k-1]+'"'}); return; }
+    let arg=null;
+    if(OPS[op]){
+      if(!imm && t[k]==='='){ imm=true; k++; }
+      else if(!imm && t[k] && t[k].startsWith('=')){ imm=true; t[k]=t[k].slice(1); if(!t[k]) k++; }
+      if(t[k]===undefined||!/^-?\d+$/.test(t[k])){ errs.push({ln,msg:op+' vuole un numero come argomento'}); return; }
+      arg=parseInt(t[k],10);
+      if(imm && !IMM[op]){ errs.push({ln,msg:op+'= non esiste: '+op+' non accetta una costante'}); return; }
+    } else if(imm){ errs.push({ln,msg:op+' non accetta argomenti'}); return; }
+    if(addr!==null && addr!==prog.length) errs.push({ln,msg:'il numero '+addr+' dovrebbe essere '+prog.length+' (le istruzioni si contano da 0)'});
+    prog.push({op,imm,arg,ln}); lineOf.push(ln);
+  });
+  return {prog,errs,lineOf};
+}
+
+function machine(prog,input){
+  return {prog,pc:0,acc:0,mem:new Map(),inp:input.slice(),ip:0,out:[],steps:0,done:false,err:null};
+}
+
+function step(m){
+  if(m.done) return;
+  const fail=msg=>{m.err=msg;m.done=true;};
+  if(m.pc<0||m.pc>=m.prog.length) return fail('il programma è uscito dalle istruzioni senza incontrare END (indirizzo '+m.pc+')');
+  const I=m.prog[m.pc], n=m.prog.length;
+  const val=()=>{
+    if(I.imm) return I.arg;
+    if(I.arg<n) { fail('la cella '+I.arg+' contiene il programma: usa celle da '+Math.max(100,n)+' in su per i dati'); return null; }
+    if(!m.mem.has(I.arg)) { fail('la cella '+I.arg+' viene letta prima di essere scritta'); return null; }
+    return m.mem.get(I.arg);
+  };
+  m.steps++; let next=m.pc+1, v;
+  switch(I.op){
+    case 'READ': if(m.ip>=m.inp.length) return fail('READ senza più numeri in input: il programma legge più del dovuto'); m.acc=m.inp[m.ip++]; break;
+    case 'WRITE': m.out.push(m.acc); break;
+    case 'END': m.done=true; return;
+    case 'LOAD': v=val(); if(v===null) return; m.acc=v; break;
+    case 'STORE': if(I.arg<n) return fail('STORE '+I.arg+' sovrascriverebbe il programma: usa celle da '+Math.max(100,n)+' in su'); m.mem.set(I.arg,m.acc); break;
+    case 'ADD': v=val(); if(v===null) return; m.acc+=v; break;
+    case 'SUB': v=val(); if(v===null) return; m.acc-=v; break;
+    case 'MULT': v=val(); if(v===null) return; m.acc*=v; break;
+    case 'DIV': v=val(); if(v===null) return; if(v===0) return fail('divisione per zero'); m.acc=Math.trunc(m.acc/v); break;
+    default: {
+      const c={BR:true,BEQ:m.acc===0,BG:m.acc>0,BGE:m.acc>=0,BL:m.acc<0,BLE:m.acc<=0}[I.op];
+      if(c){ if(I.arg<0||I.arg>=n) return fail(I.op+' '+I.arg+': non esiste un\'istruzione a quell\'indirizzo'); next=I.arg; }
+    }
+  }
+  m.pc=next;
+}
+
+function run(prog,input,limit=100000){
+  const m=machine(prog,input);
+  while(!m.done&&m.steps<limit) step(m);
+  if(!m.done) m.err='superati '+limit+' passi: probabile ciclo infinito';
+  return m;
+}
+
+// ---- Sfide ----
+function rng(seed){ let a=seed*2654435761>>>0; const f=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}; f.i=(lo,hi)=>lo+Math.floor(f()*(hi-lo+1)); f.nz=(lo,hi)=>{let x;do x=f.i(lo,hi);while(x===0);return x;}; f.arr=(k,lo,hi)=>Array.from({length:k},()=>f.i(lo,hi)); f.nzarr=(k,lo,hi)=>Array.from({length:k},()=>f.nz(lo,hi)); return f; }
+const LV=['Primi passi','Condizioni','Cicli con contatore','Sequenze fino a 0','Cifre e numeri','Temi d\'esame'];
+const C=[];
+const A=(l,t,d,h,g,f,e,x)=>C.push({l,t,d,h,g,f,e:e||[],x:x||{}});
+const abs=Math.abs, tr=Math.trunc, sum=a=>a.reduce((s,x)=>s+x,0);
+const upTo0=a=>a.slice(0,a.indexOf(0));
+const seq0=(r,k,lo,hi)=>[...r.nzarr(r.i(0,k),lo,hi),0];
+const seqP=(r,k,hi)=>[...r.arr(r.i(0,k),1,hi),0];
+const digits=n=>String(n).split('').map(Number);
+
+// Livello 0: primi passi
+A(0,'Eco','Leggi un numero e stampalo.','Bastano tre istruzioni: READ, WRITE, END.',r=>[r.i(-50,50)],x=>[x[0]]);
+A(0,'Somma','Leggi due numeri e stampa la loro somma.','Il primo numero letto va salvato in una cella con STORE, altrimenti la seconda READ lo cancella.',r=>[r.i(-50,50),r.i(-50,50)],x=>[x[0]+x[1]]);
+A(0,'Differenza','Leggi a e b e stampa a − b.','Salva b, poi ricarica a e sottrai la cella di b. Attenzione all\'ordine delle letture.',r=>[r.i(-50,50),r.i(-50,50)],x=>[x[0]-x[1]]);
+A(0,'Prodotto','Leggi due numeri e stampa il loro prodotto.','MULT funziona come ADD: moltiplica l\'accumulatore per una cella.',r=>[r.i(-12,12),r.i(-12,12)],x=>[x[0]*x[1]]);
+A(0,'Quoziente intero','Leggi a ≥ 0 e b > 0 e stampa a / b (divisione intera).','DIV tronca il risultato: 7 / 2 dà 3.',r=>[r.i(0,200),r.i(1,15)],x=>[tr(x[0]/x[1])],[[7,2],[0,5],[9,9]]);
+A(0,'Resto','Leggi a ≥ 0 e b > 0 e stampa il resto di a diviso b.','Non c\'è un\'istruzione per il resto: calcola a − (a / b) · b.',r=>[r.i(0,200),r.i(1,15)],x=>[x[0]%x[1]],[[7,2],[6,3],[4,9]]);
+A(0,'Doppio e triplo','Leggi n e stampa prima 2n, poi 3n.','Con MULT= 2 non serve salvare nulla per il primo valore, ma n ti serve ancora dopo.',r=>[r.i(-40,40)],x=>[2*x[0],3*x[0]]);
+A(0,'Media di tre','Leggi tre numeri ≥ 0 e stampa la loro media intera.','Somma i tre numeri in una cella e alla fine DIV= 3.',r=>r.arr(3,0,100),x=>[tr(sum(x)/3)],[[1,1,2],[0,0,0]]);
+A(0,'Quadrato','Leggi n e stampa n e poi n².','Dopo WRITE l\'accumulatore non cambia: puoi moltiplicarlo per la cella dove hai salvato n.',r=>[r.i(-30,30)],x=>[x[0],x[0]*x[0]]);
+A(0,'Cubo','Leggi n e stampa n³.','Due MULT sulla stessa cella.',r=>[r.i(-20,20)],x=>[x[0]**3]);
+A(0,'Scambio','Leggi a e b e stampali in ordine inverso: prima b, poi a.','Salva entrambi, poi stampali con due LOAD e due WRITE.',r=>[r.i(-50,50),r.i(-50,50)],x=>[x[1],x[0]]);
+A(0,'Somma di quattro','Leggi quattro numeri e stampa la loro somma.','Una cella per la somma parziale basta: READ, ADD, STORE, ripetuto.',r=>r.arr(4,-50,50),x=>[sum(x)]);
+A(0,'Rettangolo','Leggi base e altezza (positive) e stampa l\'area e poi il perimetro.','Perimetro = (base + altezza) · 2.',r=>[r.i(1,40),r.i(1,40)],x=>[x[0]*x[1],2*(x[0]+x[1])]);
+A(0,'Ore e minuti','Leggi un numero di minuti ≥ 0 e stampa ore e minuti rimanenti. 135 → 2, 15.','Ore = m / 60; minuti = m − ore · 60.',r=>[r.i(0,1500)],x=>[tr(x[0]/60),x[0]%60],[[135],[59],[60]]);
+A(0,'Ore, minuti, secondi','Leggi un numero di secondi ≥ 0 e stampa ore, minuti e secondi. 3725 → 1, 2, 5.','Prima togli le ore, poi lavora sul resto.',r=>[r.i(0,90000)],x=>[tr(x[0]/3600),tr(x[0]%3600/60),x[0]%60],[[3725],[0],[3599]]);
+
+// Livello 1: condizioni
+A(1,'Valore assoluto','Leggi n e stampa |n|.','Se n < 0, calcola 0 − n con LOAD= 0 e SUB.',r=>[r.i(-60,60)],x=>[abs(x[0])],[[0],[-7],[7]]);
+A(1,'Il maggiore','Leggi due numeri e stampa il maggiore.','Calcola a − b e salta in base al segno.',r=>[r.i(-50,50),r.i(-50,50)],x=>[Math.max(...x)],[[3,3],[-1,4]]);
+A(1,'Il minore','Leggi due numeri e stampa il minore.','Come il maggiore, con il salto rovesciato.',r=>[r.i(-50,50),r.i(-50,50)],x=>[Math.min(...x)],[[5,5],[9,-2]]);
+A(1,'Pari o dispari','Leggi n ≥ 0 e stampa 0 se è pari, 1 se è dispari.','n − (n / 2) · 2 vale proprio 0 o 1.',r=>[r.i(0,999)],x=>[x[0]%2],[[0],[1],[2]]);
+A(1,'Segno','Leggi n e stampa −1 se è negativo, 0 se è zero, 1 se è positivo.','Due salti: uno per lo zero, uno per il segno.',r=>[r.i(-50,50)],x=>[Math.sign(x[0])],[[0],[-1],[1]]);
+A(1,'Massimo di tre','Leggi tre numeri e stampa il più grande.','Tieni il massimo in una cella e confrontalo con ogni nuovo numero.',r=>r.arr(3,-50,50),x=>[Math.max(...x)],[[1,2,3],[3,2,1],[2,3,1],[5,5,5]]);
+A(1,'Minimo di tre','Leggi tre numeri e stampa il più piccolo.','Come il massimo, con il confronto rovesciato.',r=>r.arr(3,-50,50),x=>[Math.min(...x)],[[1,2,3],[3,2,1],[2,1,3]]);
+A(1,'Uguali?','Leggi due numeri e stampa 1 se sono uguali, 0 altrimenti.','a − b = 0 vuol dire uguali: BEQ.',r=>{const a=r.i(-9,9);return [a,r()<.4?a:r.i(-9,9)]},x=>[x[0]===x[1]?1:0],[[4,4],[4,5]]);
+A(1,'Divisibile?','Leggi a ≥ 0 e b > 0 e stampa 1 se b divide a, 0 altrimenti.','Calcola il resto e controlla se è zero.',r=>{const b=r.i(1,12);return [r()<.5?b*r.i(0,15):r.i(0,180),b]},x=>[x[0]%x[1]===0?1:0],[[12,4],[13,4],[0,7]]);
+A(1,'Multiplo di 3?','Leggi n (anche negativo) e stampa 1 se è multiplo di 3, 0 altrimenti.','DIV tronca verso lo zero anche con i negativi: n − (n / 3) · 3 è 0 solo per i multipli.',r=>[r.i(-60,60)],x=>[x[0]%3===0?1:0],[[0],[-9],[-7],[9]]);
+A(1,'In ordine','Leggi due numeri e stampali in ordine crescente.','Se a > b stampa b poi a, altrimenti a poi b.',r=>[r.i(-50,50),r.i(-50,50)],x=>[...x].sort((a,b)=>a-b),[[2,1],[1,2],[3,3]]);
+A(1,'Tre in ordine','Leggi tre numeri e stampali in ordine crescente.','Puoi fare tre confronti con scambio, come un mini bubble sort su tre celle.',r=>r.arr(3,-30,30),x=>[...x].sort((a,b)=>a-b),[[3,2,1],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[1,2,3],[4,4,1]]);
+A(1,'Nell\'intervallo','Leggi n e stampa 1 se 10 ≤ n ≤ 20, 0 altrimenti.','Due controlli: n − 10 e n − 20.',r=>[r.i(0,30)],x=>[x[0]>=10&&x[0]<=20?1:0],[[10],[20],[9],[21]]);
+A(1,'Bisestile','Leggi un anno > 0 e stampa 1 se è bisestile, 0 altrimenti. È bisestile se divisibile per 4 ma non per 100, oppure se divisibile per 400.','Controlla prima 400, poi 100, poi 4.',r=>[r.i(1,2400)],x=>{const y=x[0];return [(y%4===0&&y%100!==0)||y%400===0?1:0]},[[2000],[1900],[2024],[2023]]);
+A(1,'Distanza','Leggi a e b e stampa |a − b|.','Calcola a − b e, se è negativo, cambia segno.',r=>[r.i(-50,50),r.i(-50,50)],x=>[abs(x[0]-x[1])],[[3,8],[8,3]]);
+A(1,'Il mediano','Leggi tre numeri e stampa quello di mezzo quando sono ordinati.','Il mediano è la somma meno il massimo meno il minimo.',r=>r.arr(3,-30,30),x=>[[...x].sort((a,b)=>a-b)[1]],[[1,2,3],[3,1,2],[2,3,1],[5,5,1]]);
+A(1,'Solo positivi','Leggi n: se è positivo stampalo, altrimenti stampa 0.','BG per saltare alla WRITE.',r=>[r.i(-30,30)],x=>[Math.max(x[0],0)],[[0],[-4],[4]]);
+A(1,'Promosso?','Leggi un voto da 0 a 30 e stampa 1 se è almeno 18, 0 altrimenti.','voto − 18 ≥ 0: BGE.',r=>[r.i(0,30)],x=>[x[0]>=18?1:0],[[18],[17],[30]]);
+A(1,'Pari e positivo','Leggi n e stampa 1 se è pari e maggiore di 0, 0 altrimenti.','Controlla prima il segno, poi la parità.',r=>[r.i(-20,20)],x=>[x[0]>0&&x[0]%2===0?1:0],[[0],[-4],[4],[3]]);
+A(1,'Divisione per eccesso','Leggi a ≥ 0 e b > 0 e stampa a / b arrotondato per eccesso. 7, 2 → 4.','Se il resto non è zero, aggiungi 1 al quoziente.',r=>[r.i(0,200),r.i(1,15)],x=>[Math.ceil(x[0]/x[1])],[[7,2],[8,2],[0,3]]);
+
+// Livello 2: cicli con contatore
+A(2,'Conto alla rovescia','Leggi n ≥ 0 e stampa n, n − 1, …, 1. Se n = 0 non stampa nulla.','Controlla n prima di stampare: se è ≤ 0 vai a END.',r=>[r.i(0,12)],x=>Array.from({length:x[0]},(_,i)=>x[0]-i),[[0],[1]]);
+A(2,'Da 1 a n','Leggi n ≥ 0 e stampa 1, 2, …, n.','Un contatore che parte da 1 e un confronto con n a ogni giro.',r=>[r.i(0,12)],x=>Array.from({length:x[0]},(_,i)=>i+1),[[0],[1]]);
+A(2,'Somma fino a n','Leggi n ≥ 0 e stampa 1 + 2 + … + n.','Somma il contatore mentre scende da n a 1.',r=>[r.i(0,60)],x=>[x[0]*(x[0]+1)/2],[[0],[1]]);
+A(2,'Fattoriale','Leggi 0 ≤ n ≤ 10 e stampa n!. Ricorda che 0! = 1.','Parti da 1 e moltiplica per n, n − 1, … fino a 1.',r=>[r.i(0,10)],x=>{let f=1;for(let i=2;i<=x[0];i++)f*=i;return[f]},[[0],[1],[10]]);
+A(2,'Potenza','Leggi a e b ≥ 0 e stampa a elevato a b.','Parti da 1 e moltiplica per a, b volte.',r=>[r.i(-5,9),r.i(0,6)],x=>[x[0]**x[1]],[[5,0],[-2,3],[0,0]]);
+A(2,'Somma di N numeri','Leggi N ≥ 0, poi N numeri, e stampa la loro somma.','Schema N numeri: contatore in una cella, SUB= 1 e BG per tornare a leggere.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-50,50)]},x=>[sum(x.slice(1))],[[0],[1,7]]);
+A(2,'Media di N numeri','Leggi N ≥ 1, poi N numeri, e stampa la loro media intera (troncata verso lo zero).','Ti serve N anche alla fine: salvane una copia diversa dal contatore.',r=>{const n=r.i(1,8);return[n,...r.arr(n,-50,50)]},x=>[tr(sum(x.slice(1))/x[0])],[[1,7],[2,1,2],[2,-1,-2]]);
+A(2,'Massimo di N','Leggi N ≥ 1, poi N numeri, e stampa il più grande.','Il primo numero è il massimo iniziale.',r=>{const n=r.i(1,8);return[n,...r.arr(n,-50,50)]},x=>[Math.max(...x.slice(1))],[[1,-5],[3,-1,-2,-3]]);
+A(2,'Minimo di N','Leggi N ≥ 1, poi N numeri, e stampa il più piccolo.','Il primo numero è il minimo iniziale.',r=>{const n=r.i(1,8);return[n,...r.arr(n,-50,50)]},x=>[Math.min(...x.slice(1))],[[1,5],[3,3,2,1]]);
+A(2,'Conta i pari','Leggi N ≥ 0, poi N numeri (anche negativi), e stampa quanti sono pari.','Pari se x − (x / 2) · 2 = 0.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-30,30)]},x=>[x.slice(1).filter(v=>v%2===0).length],[[0],[3,-2,-3,0]]);
+A(2,'Somma dei positivi','Leggi N ≥ 0, poi N numeri, e stampa la somma dei soli positivi.','Salta l\'ADD quando il numero è ≤ 0.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-30,30)]},x=>[sum(x.slice(1).filter(v=>v>0))],[[0],[2,-1,-2]]);
+A(2,'Conta i negativi','Leggi N ≥ 0, poi N numeri, e stampa quanti sono negativi.','Un secondo contatore che sale solo con BL.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-30,30)]},x=>[x.slice(1).filter(v=>v<0).length],[[0],[2,0,-1]]);
+A(2,'Tabellina','Leggi n e stampa n·1, n·2, …, n·10.','Basta sommare n a ogni giro, partendo da n.',r=>[r.i(-9,12)],x=>Array.from({length:10},(_,i)=>x[0]*(i+1)),[[0],[1]]);
+A(2,'Multipli fino a n','Leggi k > 0 e n ≥ 0 e stampa k, 2k, 3k, … finché non superano n.','Controlla multiplo − n prima di ogni stampa.',r=>[r.i(1,9),r.i(0,60)],x=>{const o=[];for(let v=x[0];v<=x[1];v+=x[0])o.push(v);return o},[[5,4],[5,5],[3,0]]);
+A(2,'Somma dei moduli','Leggi N ≥ 0, poi N numeri, e stampa la somma dei loro valori assoluti.','Prima rendi positivo il numero, poi sommalo.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-30,30)]},x=>[sum(x.slice(1).map(abs))],[[0],[2,-3,3]]);
+A(2,'Somma dei quadrati','Leggi N ≥ 0, poi N numeri, e stampa la somma dei loro quadrati.','Salva il numero, moltiplicalo per se stesso, poi sommalo.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-15,15)]},x=>[sum(x.slice(1).map(v=>v*v))],[[0],[1,-4]]);
+A(2,'Dispari','Leggi n ≥ 0 e stampa i primi n numeri dispari: 1, 3, 5, …','Parti da 1 e aggiungi 2 a ogni giro.',r=>[r.i(0,12)],x=>Array.from({length:x[0]},(_,i)=>2*i+1),[[0],[1]]);
+A(2,'Somma dei primi n pari','Leggi n ≥ 0 e stampa 2 + 4 + … + 2n.','Somma 2 · contatore mentre il contatore scende.',r=>[r.i(0,40)],x=>[x[0]*(x[0]+1)],[[0],[1],[3]]);
+A(2,'Prodotto di N','Leggi N ≥ 0, poi N numeri, e stampa il loro prodotto. Con N = 0 stampa 1.','Inizializza il prodotto a 1, non a 0.',r=>{const n=r.i(0,6);return[n,...r.arr(n,-5,5)]},x=>[x.slice(1).reduce((p,v)=>p*v,1)],[[0],[2,0,7]]);
+A(2,'Raddoppia tutto','Leggi N ≥ 0, poi N numeri, e per ognuno stampa il suo doppio appena lo leggi.','READ, MULT= 2, WRITE dentro il ciclo.',r=>{const n=r.i(0,8);return[n,...r.arr(n,-30,30)]},x=>x.slice(1).map(v=>2*v),[[0]]);
+
+// Livello 3: sequenze fino a 0
+A(3,'Somma fino a 0','Leggi numeri finché non arriva 0 e stampa la loro somma.','Schema: READ, BEQ fine, elabora, BR alla READ.',r=>seq0(r,8,-30,30),x=>[sum(upTo0(x))],[[0]]);
+A(3,'Quanti numeri','Leggi numeri finché non arriva 0 e stampa quanti ne hai letti (lo 0 escluso).','Un contatore che sale a ogni giro.',r=>seq0(r,8,-30,30),x=>[upTo0(x).length],[[0]]);
+A(3,'Media fino a 0','Leggi numeri positivi finché non arriva 0 e stampa la media intera. Se non c\'è nessun numero, stampa 0.','Controlla il contatore prima della DIV: dividere per zero è un errore.',r=>seqP(r,8,99),x=>{const a=upTo0(x);return[a.length?tr(sum(a)/a.length):0]},[[0],[5,0]]);
+A(3,'Massimo fino a 0','Leggi numeri positivi finché non arriva 0 e stampa il più grande (0 se non ce ne sono).','Inizializza il massimo a 0: tutti i numeri sono positivi.',r=>seqP(r,8,99),x=>[Math.max(0,...upTo0(x))],[[0],[1,0]]);
+A(3,'Minimo fino a 0','Leggi numeri positivi finché non arriva 0 e stampa il più piccolo (0 se non ce ne sono).','Il primo numero letto è il minimo iniziale; gestiscilo a parte.',r=>seqP(r,8,99),x=>{const a=upTo0(x);return[a.length?Math.min(...a):0]},[[0],[7,0]]);
+A(3,'Somma dei pari','Leggi numeri positivi finché non arriva 0 e stampa la somma dei soli pari. È l\'esercizio della prova del 15/11/2011.','DIV= 2, MULT= 2, SUB numero: zero se pari.',r=>seqP(r,8,99),x=>[sum(upTo0(x).filter(v=>v%2===0))],[[0],[1,3,0]]);
+A(3,'Conta i dispari','Leggi numeri positivi finché non arriva 0 e stampa quanti sono dispari.','Stesso test di parità, contatore invece della somma.',r=>seqP(r,8,99),x=>[upTo0(x).filter(v=>v%2).length],[[0],[2,4,0]]);
+A(3,'Posizioni dispari','Leggi numeri finché non arriva 0 e stampa la somma di quelli in posizione dispari (il 1°, il 3°, il 5°…).','Due READ per giro: la prima si somma, la seconda no. Controlla lo 0 dopo ognuna.',r=>seq0(r,9,-30,30),x=>[sum(upTo0(x).filter((_,i)=>i%2===0))],[[0],[5,0],[5,6,0]]);
+A(3,'Somma a coppie','Leggi numeri positivi finché non arriva 0 e stampa la somma di ogni coppia: 1° + 2°, 3° + 4°… Se ne resta uno solo, stampa quello. Prova del 09/07/2014.','Dopo la prima READ della coppia, se arriva 0 sulla seconda stampa il numero da solo.',r=>seqP(r,9,50),x=>{const a=upTo0(x),o=[];for(let i=0;i<a.length;i+=2)o.push(a[i]+(a[i+1]||0));return o},[[0],[4,0],[1,2,3,0]]);
+A(3,'Differenza col precedente','Leggi numeri finché non arriva 0; dal secondo in poi stampa il numero meno il precedente.','Tieni il numero precedente in una cella e aggiornala dopo la stampa.',r=>seq0(r,8,-30,30),x=>{const a=upTo0(x);return a.slice(1).map((v,i)=>v-a[i])},[[0],[5,0]]);
+A(3,'Somme parziali','Leggi numeri finché non arriva 0 e, dopo ognuno, stampa la somma di tutti quelli letti finora.','ADD alla somma, STORE, WRITE: la WRITE va dentro il ciclo.',r=>seq0(r,8,-30,30),x=>{let s=0;return upTo0(x).map(v=>s+=v)},[[0]]);
+A(3,'Più grandi del primo','Leggi numeri finché non arriva 0 e stampa quanti, dopo il primo, sono maggiori del primo.','Salva il primo a parte, poi confronta ogni altro numero con quella cella.',r=>seq0(r,8,-30,30),x=>{const a=upTo0(x);return[a.slice(1).filter(v=>v>a[0]).length]},[[0],[5,0],[5,5,6,0]]);
+A(3,'Massimo e minimo','Leggi numeri positivi finché non arriva 0 e stampa il massimo e poi il minimo. Se non c\'è nessun numero, stampa 0 e 0.','Il primo numero inizializza sia il massimo sia il minimo.',r=>seqP(r,8,99),x=>{const a=upTo0(x);return a.length?[Math.max(...a),Math.min(...a)]:[0,0]},[[0],[3,0]]);
+A(3,'I due più grandi','Leggi numeri positivi finché non arriva 0 e stampa la somma dei due più grandi. Se ne leggi meno di due, stampa 0. Prova del 18/09/2014.','Due celle, max1 ≥ max2. Un numero nuovo può spodestare max1 (e allora max1 scala in max2) oppure solo max2.',r=>seqP(r,8,99),x=>{const a=upTo0(x).sort((p,q)=>q-p);return[a.length<2?0:a[0]+a[1]]},[[0],[5,0],[3,3,0],[1,9,4,0]]);
+A(3,'Crescente?','Leggi numeri positivi finché non arriva 0 e stampa 1 se ognuno è strettamente maggiore del precedente, 0 altrimenti. Con zero o un solo numero stampa 1. Leggi comunque tutta la sequenza.','Una cella "flag" che parte da 1 e passa a 0 al primo errore.',r=>{if(r()<.5){let v=r.i(1,10);const a=[];for(let k=r.i(0,7);k--;)a.push(v+=r.i(1,9));return[...a,0]}return seqP(r,7,40)},x=>{const a=upTo0(x);return[a.every((v,i)=>i===0||v>a[i-1])?1:0]},[[0],[4,0],[1,2,3,0],[1,1,0],[3,2,5,0]]);
+A(3,'Multipli di 3 e di 5','Leggi numeri positivi finché non arriva 0 e stampa quanti sono multipli di 3 e poi quanti sono multipli di 5. Un numero come 15 conta in entrambi.','Due contatori e due test di resto indipendenti.',r=>seqP(r,9,60),x=>{const a=upTo0(x);return[a.filter(v=>v%3===0).length,a.filter(v=>v%5===0).length]},[[0],[15,0]]);
+A(3,'Pari e dispari','Leggi numeri positivi finché non arriva 0. Per ognuno stampa 1 se è dispari e 0 se è pari. Alla fine stampa quanti 0 e quanti 1 hai stampato. Prova del 23/01/2020.','Il resto per 2 è già lo 0 o l\'1 da stampare; sommalo per contare gli 1.',r=>seqP(r,8,99),x=>{const a=upTo0(x),o=a.map(v=>v%2);const u=sum(o);return[...o,o.length-u,u]},[[0]]);
+A(3,'Resti cumulati','Leggi numeri positivi finché non arriva 0 e, dopo ognuno, stampa la somma dei resti per 3 di tutti quelli letti finora. Prova del 13/07/2020.','Calcola il resto, sommalo a una cella, stampa la cella.',r=>seqP(r,8,99),x=>{let s=0;return upTo0(x).map(v=>s+=v%3)},[[0]]);
+A(3,'Salite','Leggi numeri finché non arriva 0 e stampa quante volte un numero è maggiore di quello letto subito prima.','Come la differenza col precedente, ma conti solo quelle positive.',r=>seq0(r,9,-20,20),x=>{const a=upTo0(x);return[a.slice(1).filter((v,i)=>v>a[i]).length]},[[0],[7,0],[1,2,2,3,0]]);
+A(3,'L\'ultimo','Leggi numeri finché non arriva 0 e stampa l\'ultimo numero letto prima dello 0 (0 se non ce ne sono).','Inizializza a 0 una cella "ultimo" e aggiornala a ogni lettura.',r=>seq0(r,8,-30,30),x=>{const a=upTo0(x);return[a.length?a[a.length-1]:0]},[[0],[-3,0]]);
+
+// Livello 4: cifre e numeri
+A(4,'Somma delle cifre','Leggi n ≥ 0 e stampa la somma delle sue cifre. 472 → 13.','Ultima cifra = n − (n / 10) · 10, poi n = n / 10, finché n > 0.',r=>[r.i(0,99999)],x=>[sum(digits(x[0]))],[[0],[9],[1000]]);
+A(4,'Quante cifre','Leggi n ≥ 1 e stampa quante cifre ha.','Dividi per 10 finché non arriva a 0, contando i giri.',r=>[r.i(1,999999)],x=>[String(x[0]).length],[[1],[10],[99]]);
+A(4,'Cifre al contrario','Leggi n ≥ 0 e stampa il numero con le cifre invertite. 1230 → 321.','rovesciato = rovesciato · 10 + ultima cifra.',r=>[r.i(0,99999)],x=>[Number(String(x[0]).split('').reverse().join(''))],[[0],[1230],[7]]);
+A(4,'In binario','Leggi n ≥ 1 e stampa le sue cifre binarie una alla volta, dalla meno significativa. 6 → 0, 1, 1.','Resto per 2, stampa, n = n / 2, finché n > 0.',r=>[r.i(1,300)],x=>{const o=[];let n=x[0];while(n>0){o.push(n%2);n=tr(n/2)}return o},[[1],[6],[8]]);
+A(4,'Numero primo?','Leggi n ≥ 2 e stampa 1 se è primo, 0 altrimenti.','Prova i divisori da 2 a n − 1: al primo resto zero, stampa 0.',r=>[r.i(2,200)],x=>{let n=x[0];for(let d=2;d*d<=n;d++)if(n%d===0)return[0];return[1]},[[2],[3],[4],[97],[91]]);
+A(4,'Divisori','Leggi n ≥ 1 e stampa tutti i suoi divisori in ordine crescente.','Contatore d da 1 a n: stampa d quando il resto è 0.',r=>[r.i(1,100)],x=>Array.from({length:x[0]},(_,i)=>i+1).filter(d=>x[0]%d===0),[[1],[12],[13]]);
+A(4,'MCD','Leggi a > 0 e b > 0 e stampa il loro massimo comun divisore.','Euclide: finché b ≠ 0, (a, b) diventa (b, a mod b).',r=>{const g=r.i(1,9);return[g*r.i(1,20),g*r.i(1,20)]},x=>{let[a,b]=x;while(b){[a,b]=[b,a%b]}return[a]},[[12,18],[7,7],[5,1]]);
+A(4,'mcm','Leggi a > 0 e b > 0 e stampa il loro minimo comune multiplo.','mcm = a · b / MCD, oppure prova i multipli di a finché uno è divisibile per b.',r=>[r.i(1,30),r.i(1,30)],x=>{let[a,b]=x;while(b){[a,b]=[b,a%b]}return[x[0]*x[1]/a]},[[4,6],[5,5],[1,9]]);
+A(4,'Fibonacci','Leggi n ≥ 1 e stampa i primi n numeri di Fibonacci: 1, 1, 2, 3, 5, …','Due celle a e b; a ogni giro stampa a, poi (a, b) diventa (b, a + b).',r=>[r.i(1,20)],x=>{const o=[];let a=1,b=1;for(let i=0;i<x[0];i++){o.push(a);[a,b]=[b,a+b]}return o},[[1],[2]]);
+A(4,'Potenze di 2','Leggi n ≥ 1 e stampa 1, 2, 4, 8, … finché non superano n.','Raddoppia e confronta con n prima di stampare.',r=>[r.i(1,3000)],x=>{const o=[];for(let p=1;p<=x[0];p*=2)o.push(p);return o},[[1],[2],[1024]]);
+A(4,'Palindromo','Leggi n ≥ 0 e stampa 1 se si legge uguale da destra e da sinistra, 0 altrimenti. 1221 → 1.','Costruisci il numero rovesciato e confrontalo con l\'originale salvato.',r=>{if(r()<.5){const s=String(r.i(1,999));return[Number(s+s.split('').reverse().join('').slice(r()<.5?0:1))]}return[r.i(0,99999)]},x=>{const s=String(x[0]);return[s===s.split('').reverse().join('')?1:0]},[[0],[7],[1221],[12321],[10]]);
+A(4,'Cifre pari','Leggi n ≥ 1 e stampa quante delle sue cifre sono pari (lo 0 conta come pari).','Estrai ogni cifra e fai il test di parità.',r=>[r.i(1,999999)],x=>[digits(x[0]).filter(d=>d%2===0).length],[[1],[2408],[13579]]);
+A(4,'Senza DIV','Leggi a ≥ 0 e b > 0 e stampa quoziente e resto di a / b senza usare DIV.','Sottrai b da a finché puoi, contando le sottrazioni: il contatore è il quoziente, ciò che resta è il resto.',r=>[r.i(0,150),r.i(1,12)],x=>[tr(x[0]/x[1]),x[0]%x[1]],[[0,5],[10,5],[4,9]],{no:['DIV']});
+
+// Livello 5: temi d'esame
+A(5,'Il terzo e i moduli','Leggi 7 numeri. Alla fine stampa il terzo numero letto e la somma dei valori assoluti di tutti e 7. Prova del 10/07/2024.','Contatore da 7 a 0: quando vale 5 sei alla terza lettura.',r=>r.arr(7,-50,50),x=>[x[2],sum(x.map(abs))]);
+A(5,'Somme a richiesta','Leggi N, poi N numeri n. Per ogni n: se n ≤ 0 stampa 0; se n > 0 leggi altri n numeri e stampa la somma dei soli positivi tra questi. Prova del 30/01/2024.','Due cicli annidati con due contatori in due celle diverse.',r=>{const N=r.i(1,4),o=[N];for(let k=0;k<N;k++){const n=r.i(-2,4);o.push(n);if(n>0)o.push(...r.arr(n,-9,9))}return o},x=>{const o=[];let i=1;for(let k=0;k<x[0];k++){const n=x[i++];if(n<=0)o.push(0);else{o.push(sum(x.slice(i,i+n).filter(v=>v>0)));i+=n}}return o},[[1,0],[2,2,-1,-2,1,5]]);
+A(5,'Resti e moduli','Leggi N. Se N ≤ 0 non fare nulla. Altrimenti leggi N numeri: per ogni n, se n è positivo e multiplo di 3 stampa il resto di n diviso 5; altrimenti stampa |n|. Prova del 12/06/2024.','Prima il test del segno, poi il resto per 3, poi il resto per 5.',r=>{const N=r.i(-1,7);return[N,...(N>0?r.arr(N,-30,30):[])]},x=>x[0]<=0?[]:x.slice(1).map(n=>n>0&&n%3===0?n%5:abs(n)),[[0],[-3],[2,9,-9],[1,15]]);
+A(5,'Resti per 3','Leggi n. Se n ≤ 0 non fare nulla. Altrimenti leggi n / 2 numeri (divisione intera) e stampa la somma dei loro resti per 3, calcolati come in C (con un negativo il resto è negativo o zero). Poi stampa 1 se hai letto almeno un negativo, 0 altrimenti. Prova del 11/09/2024.','x − (x / 3) · 3 con DIV troncata dà proprio il resto del C. Una cella flag per i negativi.',r=>{const n=r.i(-2,14);return[n,...(n>0?r.arr(tr(n/2),-20,20):[])]},x=>{if(x[0]<=0)return[];const a=x.slice(1);return[sum(a.map(v=>v%3)),a.some(v=>v<0)?1:0]},[[0],[1],[4,-4,5],[2,6]]);
+A(5,'Quadrati e cubi','Leggi N. Se N ≤ 0 stampa 1. Altrimenti leggi N numeri: per ognuno stampa il quadrato e il cubo del suo valore assoluto. Alla fine stampa la somma dei quadrati e poi la somma dei cubi. Prova del 09/01/2024.','Rendi positivo il numero una volta sola e salvalo; da lì ricavi quadrato e cubo.',r=>{const N=r.i(-1,5);return[N,...(N>0?r.arr(N,-9,9):[])]},x=>{if(x[0]<=0)return[1];const a=x.slice(1).map(abs),o=[];a.forEach(v=>o.push(v*v,v**3));return[...o,sum(a.map(v=>v*v)),sum(a.map(v=>v**3))]},[[0],[-2],[1,-3]]);
+A(5,'Traduci: salto massimo','Traduci fedelmente questo programma C (prova del 28/11/2013):\nint n, d, t; t = d = 0; scanf n;\nwhile (n != 5) { if (d < n − t) d = n − t; t = n; scanf n; }\nprintf d;','Il test n != 5 si fa con SUB= 5 e BEQ verso l\'uscita.',r=>{const a=r.arr(r.i(0,7),0,40).map(v=>v===5?6:v);return[...a,5]},x=>{let t=0,d=0,i=0,n=x[i++];while(n!==5){if(d<n-t)d=n-t;t=n;n=x[i++]}return[d]},[[5],[9,5],[3,1,8,5]]);
+A(5,'Traduci: conto alla rovescia','Traduci fedelmente questo programma C (prova del 13/07/2016):\nscanf v1; if (v1 > 10) v1 = v1 % 10;\nwhile (v1 > 0) { v2 = v1 − 1; printf v2; v1−−; }','Il resto % 10 si calcola con DIV= 10, MULT= 10 e una sottrazione.',r=>[r.i(-3,99)],x=>{let v=x[0];if(v>10)v%=10;const o=[];while(v>0){o.push(v-1);v--}return o},[[10],[11],[0],[37]]);
+A(5,'Traduci: pari e massimo','Traduci fedelmente questo programma C (prova del 12/09/2016):\ni = s = m = 0;\nwhile (i < 10) { scanf v; if (v % 2 == 0) s += v; if (v > m) m = v; i++; }\nprintf s, m;','Due if indipendenti uno dopo l\'altro: il secondo si esegue comunque.',r=>r.arr(10,-30,30),x=>[sum(x.filter(v=>v%2===0)),Math.max(0,...x)],[[-1,-2,-3,-4,-5,-6,-7,-8,-9,-10]]);
+A(5,'Traduci: somma e massimo','Traduci fedelmente questo programma C (prova del 15/07/2019):\nm = s = 0; scanf n;\nfor (i = 0; i < n; i++) { scanf v; s = s + v; if (v > m) m = v; }\nprintf s, m;','Il for diventa contatore + salto all\'inizio. Con n ≤ 0 stampa 0 e 0.',r=>{const n=r.i(-1,8);return[n,...(n>0?r.arr(n,-30,30):[])]},x=>{const a=x[0]>0?x.slice(1):[];return[sum(a),Math.max(0,...a)]},[[0],[2,-4,-6]]);
+A(5,'Somma delle differenze','Leggi n. Se n ≤ 0 non fare nulla. Altrimenti leggi n numeri e, dal secondo in poi, calcola la differenza con il precedente; alla fine stampa la somma delle differenze. Prova del 23/06/2023.','Con un solo numero la somma è 0. Ti basta una cella per il precedente e una per la somma.',r=>{const n=r.i(-1,8);return[n,...(n>0?r.arr(n,-30,30):[])]},x=>{if(x[0]<=0)return[];const a=x.slice(1);return[sum(a.slice(1).map((v,i)=>v-a[i]))]},[[0],[1,9],[3,1,5,2]]);
+A(5,'Metà e metà','Leggi 10 numeri. Stampa la somma dei primi 5, poi gli ultimi 5 in ordine inverso rispetto alla lettura. Prova del 18/07/2023.','I primi 5 non servono singolarmente: basta la somma. Gli ultimi 5 vanno in 5 celle.',r=>r.arr(10,-50,50),x=>[sum(x.slice(0,5)),...x.slice(5).reverse()]);
+A(5,'Estremi e moduli','Leggi 10 numeri. Stampa la somma del primo e dell\'ultimo, poi la somma dei valori assoluti degli 8 numeri in mezzo. Prova del 12/09/2023.','Salva il primo, somma i moduli degli 8 centrali in un ciclo, poi leggi l\'ultimo.',r=>r.arr(10,-50,50),x=>[x[0]+x[9],sum(x.slice(1,9).map(abs))]);
+
+function tests(id){
+  const c=C[id], r=rng(id+1), out=[];
+  for(const e of c.e) out.push(e);
+  const want=c.e.length>4?3:6;
+  for(let k=0;k<want;k++) out.push(c.g(r));
+  return out.map(inp=>({inp,exp:c.f(inp)}));
+}
+
+function check(id,src){
+  const P=parse(src);
+  if(P.errs.length) return {parseErr:P.errs};
+  if(!P.prog.length) return {parseErr:[{ln:0,msg:'il programma è vuoto'}]};
+  const no=C[id].x.no||[];
+  const bad=P.prog.find(I=>no.includes(I.op));
+  if(bad) return {parseErr:[{ln:bad.ln,msg:'in questa sfida '+bad.op+' non si può usare'}]};
+  const res=tests(id).map(t=>{const m=run(P.prog,t.inp);const ok=!m.err&&m.out.length===t.exp.length&&m.out.every((v,i)=>v===t.exp[i])&&m.ip===t.inp.length;return {...t,got:m.out,err:m.err,ok,steps:m.steps,unread:t.inp.length-m.ip}});
+  return {res,ok:res.every(r=>r.ok),len:P.prog.length};
+}
+
+if(typeof module!=='undefined') module.exports={parse,run,machine,step,C,LV,tests,check};
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const START='; Scrivi qui il programma: un\'istruzione per riga.\n; Per i dati usa le celle da 100 in su.\n\n';
+let cur=Math.min(99,Math.max(0,store.get('vn100-cur',0)|0));
+let solved=new Set(store.get('vn100-solved',[]));
+let M=null, P=null, mode=store.get('vn100-mode','ask')==='list'?'list':'ask';
+
+function progress(){
+  const n=solved.size;
+  $('barfill').style.width=n+'%';
+  $('progtxt').textContent=n+' / 100';
+}
+function list(){
+  let h='';
+  LV.forEach((name,l)=>{
+    h+='<div class="lvr"><span>'+esc(name)+'</span><div class="cells">'+C.map((c,i)=>c.l!==l?'':'<button data-i="'+i+'" title="'+(i+1)+'. '+esc(c.t)+'" aria-label="Sfida '+(i+1)+': '+esc(c.t)+(solved.has(i)?', risolta':'')+'" aria-current="'+(i===cur)+'" class="'+(solved.has(i)?'s':'')+'">'+(i+1)+'</button>').join('')+'</div></div>';
+  });
+  h+='<div class="tg"><span><i></i>da fare</span><span><i class="s"></i>risolta</span></div>';
+  $('map').innerHTML=h;
+}
+function show(){
+  const c=C[cur], t=tests(cur)[0];
+  $('clv').textContent='Sfida '+(cur+1)+' di 100 · '+LV[c.l];
+  $('ctitle').textContent=c.t;
+  $('ctext').textContent=c.d;
+  $('ex').innerHTML='Esempio: input <code>'+esc(t.inp.join(', ')||'nessuno')+'</code> → output <code>'+esc(t.exp.join(', ')||'niente')+'</code>';
+  $('hint').style.display='none';$('hint').textContent=c.h;
+  $('code').value=store.get('vn100-code-'+cur,START);
+  $('inp').value=t.inp.join(', ');
+  $('res').innerHTML='';$('done').style.display='none';
+  store.set('vn100-cur',cur);
+  reset();list();gutter();
+}
+function compile(){
+  P=parse($('code').value);
+  gutter();
+  if(P.errs.length){msg(P.errs.map(e=>'Riga '+(e.ln+1)+': '+e.msg).join('\n'),'bad');return false}
+  if(!P.prog.length){msg('Il programma è vuoto.','bad');return false}
+  return true;
+}
+function gutter(active){
+  const lines=$('code').value.split('\n'), p=parse($('code').value), map={}, bad={};
+  p.prog.forEach((I,k)=>map[I.ln]=k); p.errs.forEach(e=>bad[e.ln]=1);
+  $('gut').innerHTML=lines.map((_,ln)=>'<div class="'+(ln===active?'on':bad[ln]?'er':'')+'">'+(bad[ln]?'!':ln in map?map[ln]:'')+'</div>').join('');
+  $('gut').scrollTop=$('code').scrollTop;
+}
+function input(){
+  if(mode==='ask') return [];
+  const s=$('inp').value.trim(); if(!s) return [];
+  const a=s.split(/[\s,;]+/).filter(Boolean).map(Number);
+  if(a.some(v=>!Number.isInteger(v))){msg('L\'input deve contenere solo numeri interi separati da virgole.','bad');return null}
+  return a;
+}
+function msg(t,k){$('msg').textContent=t;$('msg').className=k||''}
+function paint(){
+  if(!M){$('rd').textContent='—';$('racc').textContent='0';$('rpc').textContent='0';$('rst').textContent='0';$('out').textContent='—';$('mem').textContent='nessuna';$('cur').textContent='—';return}
+  $('racc').textContent=M.acc;$('rpc').textContent=M.done?'—':M.pc;$('rst').textContent=M.steps;
+  $('out').textContent=M.out.length?M.out.join(', '):'—';
+  const cells=[...M.mem.entries()].sort((a,b)=>a[0]-b[0]);
+  const lastW=M.lastStore;
+  $('rd').textContent=M.ip?M.inp.slice(0,M.ip).join(', '):'—';
+  $('mem').innerHTML=cells.length?cells.map(([k,v])=>'<span class="'+(k===lastW?'w':'')+'">'+k+': '+v+'</span>').join(''):'nessuna';
+  const I=M.prog[M.pc];
+  $('cur').textContent=M.done?'programma terminato':I?M.pc+'  '+I.op+(I.imm?'=':'')+(I.arg!==null?' '+I.arg:''):'—';
+  gutter(!M.done&&I?I.ln:undefined);
+  if(M.err) msg('Errore: '+M.err+'.','bad');
+  else if(waiting()) msg('La macchina aspetta un numero per la READ.');
+  else if(M.done) msg('Terminato in '+M.steps+' passi.'+(mode==='list'&&M.ip<M.inp.length?' Attenzione: '+(M.inp.length-M.ip)+' numeri dell\'input non sono stati letti.':''),mode==='list'&&M.ip<M.inp.length?'bad':'ok');
+  else msg('In esecuzione passo passo: premi Passo per avanzare.');
+}
+function waiting(){return !!(M&&!M.done&&mode==='ask'&&M.prog[M.pc]&&M.prog[M.pc].op==='READ'&&M.ip>=M.inp.length)}
+function ask(){const w=waiting();$('pask').hidden=!w;if(w){$('askv').value='';$('askv').focus()}}
+function reset(){M=null;msg('');paint();gutter();ask()}
+function one(){const I=M.prog[M.pc]; step(M); M.lastStore=I&&I.op==='STORE'?I.arg:null}
+function cont(){
+  while(!M.done&&M.steps<100000){ if(waiting()) break; one() }
+  if(!M.done&&!waiting()){M.err='superati 100000 passi: probabile ciclo infinito';M.done=true}
+  paint(); ask();
+}
+function start(auto){
+  if(!compile())return false; const a=input(); if(!a)return false;
+  M=machine(P.prog,a); M.lastStore=null; M.auto=auto; return true;
+}
+function stepOnce(){
+  if(!M||M.done){ if(start(false)){paint();ask()} return }
+  if(waiting()){ ask(); return }
+  M.auto=false; one(); paint(); ask();
+}
+function runAll(){ if(start(true)) cont() }
+function setMode(m){
+  mode=m; store.set('vn100-mode',m);
+  $('mAsk').setAttribute('aria-pressed',m==='ask'); $('mList').setAttribute('aria-pressed',m==='list');
+  $('plist').hidden=m!=='list'; reset();
+}
+function verify(){
+  if(!compile())return;
+  const r=check(cur,$('code').value);
+  if(r.parseErr){msg(r.parseErr.map(e=>'Riga '+(e.ln+1)+': '+e.msg).join('\n'),'bad');return}
+  const ok=r.res.filter(x=>x.ok).length;
+  $('res').innerHTML='<h3>'+ok+' casi su '+r.res.length+' superati</h3><div class="scroll"><table><thead><tr><th>Caso</th><th>Input</th><th>Atteso</th><th>Ottenuto</th><th>Esito</th></tr></thead><tbody>'+
+    r.res.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="m">'+esc(x.inp.join(', ')||'—')+'</td><td class="m">'+esc(x.exp.join(', ')||'niente')+'</td><td class="m">'+esc(x.got.join(', ')||'niente')+'</td><td>'+(x.ok?'<span class="y">Giusto</span>':'<span class="n">Sbagliato</span><br>'+esc(x.err?x.err:x.unread>0?'non ha letto '+x.unread+' numeri dell\'input':'output diverso'))+'</td></tr>').join('')+'</tbody></table></div>';
+  if(r.ok){
+    solved.add(cur);store.set('vn100-solved',[...solved]);progress();list();
+    $('done').style.display='block';
+    $('done').textContent='Sfida risolta con '+r.len+' istruzioni. '+(solved.size===100?'Hai completato tutte le 100 sfide.':'Passa alla prossima quando vuoi.');
+    msg('Tutti i casi superati.','ok');
+  } else { $('done').style.display='none'; msg('Alcuni casi non tornano: guarda la tabella qui sotto.','bad') }
+}
+function go(i){cur=(i+100)%100;show();$('chead').scrollIntoView({block:'start'})}
+
+$('code').addEventListener('input',()=>{store.set('vn100-code-'+cur,$('code').value);M=null;gutter();msg('')});
+$('code').addEventListener('scroll',()=>{$('gut').scrollTop=$('code').scrollTop});
+$('code').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('    ',s,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();verify()}});
+$('inp').addEventListener('input',()=>{M=null;paint()});
+$('map').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i)});
+$('bcheck').addEventListener('click',verify);
+$('mAsk').addEventListener('click',()=>setMode('ask'));
+$('mList').addEventListener('click',()=>setMode('list'));
+$('askf').addEventListener('submit',e=>{
+  e.preventDefault(); if(!waiting()) return;
+  const s=$('askv').value.trim(), v=Number(s);
+  if(!s||!Number.isInteger(v)){msg('Scrivi un numero intero, anche negativo.','bad');$('askv').focus();return}
+  M.inp.push(v);
+  if(M.auto) cont(); else { one(); paint(); ask() }
+});
+$('brun').addEventListener('click',runAll);
+$('bstep').addEventListener('click',stepOnce);
+$('breset').addEventListener('click',reset);
+$('bhint').addEventListener('click',()=>{$('hint').style.display=$('hint').style.display==='block'?'none':'block'});
+$('bnext').addEventListener('click',()=>go(cur+1));
+progress();show();setMode(mode);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fondamenti di informatica</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #101520; color: #eef2fa; font: 1rem/1.5 system-ui, sans-serif }
+    header, main { max-width: 76rem; margin: auto; padding: 1rem clamp(1rem, 3vw, 2rem) }
+    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; border-bottom: 1px solid #364153 }
+    h1 { margin: 0; font-size: clamp(1.3rem, 4vw, 2rem) }
+    h2 { margin: 0; font-size: 1.15rem }
+    a { color: #a9d8ff; text-underline-offset: .2em }
+    .guide { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; margin-bottom: .85rem }
+    object { display: block; width: 100%; height: 78dvh; min-height: 26rem; border: 1px solid #364153; border-radius: .5rem; background: #192130 }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fondamenti di informatica</h1>
+    <nav aria-label="Navigazione del sito"><a href="macchina-di-von-neumann.html">Macchina di Von Neumann →</a></nav>
+  </header>
+  <main>
+    <div class="guide">
+      <h2>Guida di studio</h2>
+      <a href="guida-di-studio.pdf" target="_blank" rel="noopener">Apri il PDF</a>
+      <a href="guida-di-studio.pdf" download>Scarica il PDF</a>
+    </div>
+    <object data="guida-di-studio.pdf" type="application/pdf" aria-label="Guida di studio di Fondamenti di informatica">
+      <p><a href="guida-di-studio.pdf">Leggi la guida di studio in PDF</a></p>
+    </object>
+  </main>
+</body>
+</html>
