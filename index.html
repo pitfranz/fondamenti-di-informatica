@@ -52,6 +52,7 @@
     .primary { background: var(--ink); color: var(--bg) }
     .primary:hover { background: var(--bg); color: var(--ink) }
     .action:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px }
+    .guide-nav { max-width: 1400px; margin: 0 auto; padding: 0 max(16px, 2.5vw) 14px; justify-content: flex-end }
     .guide { max-width: 76ch; margin: 0 auto 14px; font: 1rem/1.7 system-ui, sans-serif }
     article { max-width: 76ch; margin-inline: auto; font: 1rem/1.7 system-ui, sans-serif }
     section { padding: 1.65rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem }
@@ -79,14 +80,15 @@
         <button class="action" id="theme-toggle" type="button" aria-pressed="false" hidden>Tema chiaro</button>
       </nav>
     </div>
+    <nav class="actions guide-nav" aria-label="Indice della guida">
+      <a class="action primary" href="#esame">Indice degli esercizi</a>
+      <a class="action" href="#dispense">Dispense del docente</a>
+    </nav>
   </header>
   <main class="wrap">
     <div class="bar guide">
       <h2 id="guida">Guida di studio</h2>
-      <nav class="actions" aria-label="Indice della guida">
-        <a class="action primary" href="#esame">Indice degli esercizi</a>
-        <a class="action" href="#dispense">Dispense del docente</a>
-      </nav>
+
     </div>
     <article aria-labelledby="guida">
 <section id="esame">
