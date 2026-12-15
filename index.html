@@ -53,8 +53,21 @@
     .primary:hover { background: var(--bg); color: var(--ink) }
     .action:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px }
     .guide { margin-bottom: 14px }
-    .pages { list-style: none; padding: 0; margin: 0 auto; max-width: 62rem; display: grid; gap: 16px }
-    .pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: white }
+    article { max-width: 76ch; font: 1rem/1.7 system-ui, sans-serif }
+    section { padding: 1.65rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem }
+    section h2 { font-size: clamp(1.2rem, 3vw, 1.55rem) }
+    h3 { font: 600 1rem/1.4 Sora, system-ui, sans-serif; margin-top: 1.5rem }
+    a { color: inherit; text-underline-offset: .22em }
+    li + li, dd + dt { margin-top: .5rem }
+    dt { font-weight: 650 }
+    dd { margin-left: 1rem }
+    pre { overflow-x: auto; padding: 1rem; border: 1px solid var(--line); background: var(--zone) }
+    code { font-family: "IBM Plex Mono", ui-monospace, monospace }
+    p code, li code { background: var(--action); padding: .08em .23em }
+    .materials { list-style: none; padding: 0; display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)) }
+    .materials li { margin: 0 }
+    .materials a { width: 100%; gap: .5rem; justify-content: space-between }
+    .materials span { opacity: .8 }
   </style>
 </head>
 <body>
@@ -69,30 +82,167 @@
   </header>
   <main class="wrap">
     <div class="bar guide">
-      <h2>Guida di studio</h2>
-      <div class="actions">
-        <a class="action primary" href="guida-di-studio.pdf" target="_blank" rel="noopener">Apri il PDF</a>
-        <a class="action" href="guida-di-studio.pdf" download>Scarica il PDF</a>
-      </div>
+      <h2 id="guida">Guida di studio</h2>
+      <nav class="actions" aria-label="Indice della guida">
+        <a class="action primary" href="#esame">Indice degli esercizi</a>
+        <a class="action" href="#dispense">Dispense del docente</a>
+      </nav>
     </div>
-    <ol class="pages" aria-label="Pagine della guida di studio">
-      <li><img src="guida-pagina-01.jpg" width="1192" height="1686" alt="Pagina 1 di 16 della guida di studio" decoding="async"></li>
-      <li><img src="guida-pagina-02.jpg" width="1192" height="1686" alt="Pagina 2 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-03.jpg" width="1192" height="1686" alt="Pagina 3 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-04.jpg" width="1192" height="1686" alt="Pagina 4 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-05.jpg" width="1192" height="1686" alt="Pagina 5 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-06.jpg" width="1192" height="1686" alt="Pagina 6 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-07.jpg" width="1192" height="1686" alt="Pagina 7 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-08.jpg" width="1192" height="1686" alt="Pagina 8 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-09.jpg" width="1192" height="1686" alt="Pagina 9 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-10.jpg" width="1192" height="1686" alt="Pagina 10 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-11.jpg" width="1192" height="1686" alt="Pagina 11 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-12.jpg" width="1192" height="1686" alt="Pagina 12 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-13.jpg" width="1192" height="1686" alt="Pagina 13 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-14.jpg" width="1192" height="1686" alt="Pagina 14 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-15.jpg" width="1192" height="1686" alt="Pagina 15 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-      <li><img src="guida-pagina-16.jpg" width="1192" height="1686" alt="Pagina 16 di 16 della guida di studio" loading="lazy" decoding="async"></li>
-    </ol>
+    <article aria-labelledby="guida">
+<section id="esame">
+  <h2>Come usare la guida</h2>
+  <p>La guida segue i sei tipi di esercizio rilevati nelle prove del 2024 su cui si basava la versione precedente. Usa lo schema per organizzare il ripasso e le dispense del docente per approfondire i singoli argomenti.</p>
+  <ol>
+    <li><a href="#rappresentazione">Rappresentazione dell’informazione</a></li>
+    <li><a href="#von-neumann">Macchina di Von Neumann</a></li>
+    <li><a href="#ricorsione">Ricorsione in C</a></li>
+    <li><a href="#semantica">Semantica e correzione di codice C</a></li>
+    <li><a href="#programmazione-c">Funzione o programma in C</a></li>
+    <li><a href="#python">Python 3</a></li>
+  </ol>
+</section>
+<section id="rappresentazione">
+  <h2>1. Rappresentazione dell’informazione</h2>
+  <h3>Basi, bit e immagini</h3>
+  <ul>
+    <li><strong>Da base <var>b</var> a decimale.</strong> Controlla che ogni cifra sia minore di <var>b</var>, poi somma i prodotti cifra × potenza della base. Per esempio, 432 in base 5 vale 4 × 25 + 3 × 5 + 2 = 117. La scrittura 127 in base 7 è invalida.</li>
+    <li><strong>Da decimale a base <var>b</var>.</strong> Dividi l’intero per la base fino a ottenere quoziente zero e leggi i resti al contrario. Per 95 in base 7 i resti sono 4, 6, 1, quindi il risultato è 164. Per convertire una frazione, moltiplica ripetutamente la parte frazionaria per la base e raccogli le parti intere nell’ordine in cui escono.</li>
+    <li><strong>Binario, ottale ed esadecimale.</strong> Una cifra ottale corrisponde a tre bit e una esadecimale a quattro. Raggruppa dal separatore verso l’esterno, aggiungendo zeri dove necessario.</li>
+    <li><strong>Codici e memoria.</strong> Per <var>N</var> simboli servono almeno <var>k</var> bit con 2<sup><var>k</var></sup> ≥ <var>N</var>. Per 43 simboli servono 6 bit. Per un’immagine senza compressione o padding, moltiplica larghezza × altezza × bit per pixel. A 4096 colori, 1024 × 1024 pixel richiedono 12 bit ciascuno, pari a 1,5 MiB. Per una targa con 3 cifre e 2 lettere su 21, ci sono 10³ × 21² combinazioni.</li>
+  </ul>
+  <h3>Interi con segno e virgola mobile</h3>
+  <dl>
+    <dt>Modulo e segno</dt><dd>Il bit alto indica il segno e i rimanenti danno il modulo. Su 8 bit l’intervallo è da −127 a 127 e lo zero ha due codifiche.</dd>
+    <dt>Complemento a 1</dt><dd>Per codificare un negativo inverti i bit del positivo. Intervallo e doppio zero sono gli stessi di modulo e segno.</dd>
+    <dt>Complemento a 2</dt><dd>Inverti i bit del valore assoluto e aggiungi 1 su una larghezza fissa. In lettura, se il bit alto è 1, sottrai 2<sup><var>n</var></sup> al valore senza segno. Per esempio, 1100111 vale 103 − 128 = −25. Su 8 bit l’intervallo è da −128 a 127. In una somma c’è overflow con operandi dello stesso segno e risultato di segno opposto.</dd>
+    <dt>IEEE 754, precisione singola</dt><dd>Per un numero normale, dividi i 32 bit in segno, esponente a 8 bit con bias 127 e frazione a 23 bit. Per −118,5, la forma normalizzata è −1,1101101₂ × 2⁶. Scrivi segno 1, esponente 133 (10000101₂) e frazione 1101101 completata con zeri. I campi esponente tutto zero o tutto uno usano regole speciali.</dd>
+  </dl>
+  <p><strong>Allenamento.</strong> Converti 137₈ in base 7, decodifica 10111 in complemento a 2 e calcola quante immagini 4096 × 4096 a un bit per pixel entrano in 256 MiB. Risultati: 164₇, −9 e 128.</p>
+  <p><a href="02-rappInformazione.pdf">Dispensa 02 · Rappresentazione dell’informazione</a></p>
+</section>
+<section id="von-neumann">
+  <h2>2. Elaborazione dell’informazione e macchina di Von Neumann</h2>
+  <p>Parti da un algoritmo espresso in pseudocodice: definisci ingressi, uscita e condizione di termine. Nel modello didattico, memoria e accumulatore hanno ruoli distinti. <code>READ</code> sovrascrive l’accumulatore, <code>WRITE</code> ne emette il valore, <code>LOAD x</code> legge una cella e <code>STORE x</code> scrive in memoria. <code>ADD= 13</code> somma la costante 13. <code>ADD 13</code> somma invece il contenuto della cella 13. La dispensa introduce anche <code>LOAD@ x</code>, che usa il contenuto di <code>x</code> come indirizzo.</p>
+  <p><code>BR</code> salta sempre. <code>BEQ</code>, <code>BG</code>, <code>BGE</code>, <code>BL</code> e <code>BLE</code> confrontano l’accumulatore con zero. Per confrontare due valori, carica il primo e sottrai il secondo prima del salto. Per un massimo, parti dal primo dato. Per il modulo, salva il numero e, se è negativo, calcola zero meno il valore salvato.</p>
+  <h3>Esempio · sommare N numeri</h3>
+  <p>Il primo numero letto è <var>N</var> ≥ 0. Le celle 101 e 102 contengono il contatore e la somma. Il controllo prima di <code>READ</code> gestisce anche <var>N</var> = 0.</p>
+  <pre><code> 0 READ
+ 1 STORE 101
+ 2 LOAD= 0
+ 3 STORE 102
+ 4 LOAD 101
+ 5 BEQ 13
+ 6 READ
+ 7 ADD 102
+ 8 STORE 102
+ 9 LOAD 101
+10 SUB= 1
+11 STORE 101
+12 BR 4
+13 LOAD 102
+14 WRITE
+15 END</code></pre>
+  <p><strong>Allenamento.</strong> Traccia posizione, accumulatore e celle su input <code>3, 5, -2, 8</code>: l’uscita è 11. Poi prova la sfida che chiede di conservare il terzo numero letto e sommare i moduli.</p>
+  <p><a class="action" href="macchina-di-von-neumann.html">Apri il simulatore →</a> <a href="03-elabInformazione.pdf">Dispensa 03 · Elaborazione dell’informazione</a></p>
+</section>
+<section id="ricorsione">
+  <h2>3. Ricorsione in C</h2>
+  <p>Scrivi il caso base prima di accedere ai dati. Nel passo ricorsivo indica cosa consumi e perché la chiamata si avvicina al caso base. Ogni chiamata ha il proprio record di attivazione, con parametri e variabili locali. Il codice prima della chiamata si esegue durante la discesa, il codice dopo durante il ritorno.</p>
+  <ul>
+    <li><strong>Interi.</strong> Per le cifre di un intero non negativo, usa <code>n % 10</code> e riduci con <code>n / 10</code>. Per contare gli elementi, riduci con <code>n - 1</code>.</li>
+    <li><strong>Array.</strong> Con lunghezza <code>n</code>, usa <code>a[n - 1]</code> e riduci la lunghezza, oppure usa <code>a[0]</code> e avanza con <code>a + 1</code>. Per un palindromo confronta gli estremi e riduci il segmento di due, con caso base di lunghezza 0 o 1.</li>
+    <li><strong>Stringhe e liste.</strong> Il caso base è il terminatore <code>'\0'</code> o il puntatore <code>NULL</code>. Avanza alla lettera successiva o a <code>nodo-&gt;next</code>.</li>
+  </ul>
+  <pre><code>int somma_pari(int n) {
+    if (n &lt;= 0) return 0;
+    return 2 * n + somma_pari(n - 1);
+}</code></pre>
+  <p><strong>Allenamento.</strong> Traccia la pila e i valori restituiti per <code>somma_pari(3)</code>. Scrivi poi un controllo di palindromo e prova il caso vuoto, una lettera, una parola palindroma e una parola qualsiasi.</p>
+  <p><a href="8-ricorsione.pdf">Dispensa 08 · Ricorsione</a></p>
+</section>
+<section id="semantica">
+  <h2>4. Semantica e correzione di codice C</h2>
+  <ul>
+    <li><strong>Espressioni.</strong> <code>=</code> assegna, <code>==</code> confronta. <code>7 / 2</code> vale 3; <code>(double)7 / 2</code> vale 3,5. <code>i++</code> produce il valore precedente all’incremento. Evita espressioni con più modifiche non sequenziate della stessa variabile.</li>
+    <li><strong>Flusso.</strong> Un <code>while</code> può eseguire zero iterazioni, un <code>do ... while</code> ne esegue almeno una. Controlla il punto e virgola dopo <code>if</code> e <code>while</code>, il limite <code>i &lt; n</code> e l’ordine delle condizioni in <code>&amp;&amp;</code>. Usa il cortocircuito per verificare un puntatore prima di dereferenziarlo.</li>
+    <li><strong>Tipi, array e stringhe.</strong> <code>typedef</code> crea un alias, <code>enum</code> nomina costanti intere e <code>struct</code> raggruppa campi. Un array non si assegna con <code>=</code>. Una stringa C è un array di caratteri terminato da <code>'\0'</code>. Per confrontare il contenuto usa <code>strcmp(a, b) == 0</code>.</li>
+    <li><strong>Puntatori.</strong> <code>&amp;x</code> è l’indirizzo di <code>x</code>, <code>*p</code> accede all’oggetto puntato, <code>p-&gt;campo</code> accede a un campo della struttura puntata. L’aritmetica sui puntatori procede per elementi e deve rimanere entro lo stesso array o subito oltre, dove non puoi dereferenziare.</li>
+    <li><strong>Funzioni.</strong> Il prototipo indica parametri e tipo restituito. Il C passa gli argomenti per valore: per cambiare una variabile del chiamante passa il suo indirizzo. Un parametro array viene trattato come puntatore, quindi passa la lunghezza a parte. Una variabile locale <code>static</code> mantiene il valore tra chiamate; una locale automatica termina la propria vita all’uscita dal blocco.</li>
+    <li><strong>Input.</strong> <code>scanf("%d", &amp;x)</code> richiede l’indirizzo; verifica che restituisca 1 prima di usare <code>x</code>. Per <code>scanf</code> usa <code>%f</code> con <code>float *</code> e <code>%lf</code> con <code>double *</code>.</li>
+  </ul>
+  <p><strong>Allenamento.</strong> Correggi un frammento classificando ogni difetto: dichiarazione incompatibile, errore logico, accesso fuori limite o comportamento indefinito. Dopo la correzione ricostruisci i valori riga per riga.</p>
+  <p><a href="04-introC.pdf">04 · Introduzione al C</a> · <a href="5-tipiDiDato.pdf">05 · Tipi di dato</a> · <a href="6-puntatori.pdf">06 · Puntatori</a> · <a href="7-funzioni.pdf">07 · Funzioni</a></p>
+</section>
+<section id="programmazione-c">
+  <h2>5. Scrivere una funzione o un programma in C</h2>
+  <h3>Array, stringhe e record</h3>
+  <p>Esplicita lunghezza e capacità nell’interfaccia. Quando filtri un array, usa un indice per leggere e uno per scrivere. Per una stringa, riserva un byte per il terminatore. Per una matrice, dichiara correttamente la dimensione delle righe nei parametri. Per un record, passa un puntatore se la funzione deve modificare il record originale.</p>
+  <h3>Memoria dinamica e liste</h3>
+  <p>Inizializza la testa a <code>NULL</code>, alloca con <code>malloc(sizeof *nodo)</code>, controlla l’esito e collega il nodo. Per modificare la testa puoi restituire la nuova testa oppure usare un puntatore a puntatore. Per cancellare un nodo, scollegalo prima di liberarlo; non leggere campi dopo <code>free</code>. Tieni le dichiarazioni pubbliche nel file <code>.h</code> e l’implementazione nel file <code>.c</code>.</p>
+  <pre><code>#include &lt;stdlib.h&gt;
+
+typedef struct Nodo {
+    int valore;
+    struct Nodo *next;
+} Nodo;
+
+int inserisci_in_testa(Nodo **testa, int valore) {
+    Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) return 0;
+    nodo-&gt;valore = valore;
+    nodo-&gt;next = *testa;
+    *testa = nodo;
+    return 1;
+}</code></pre>
+  <h3>File</h3>
+  <p><code>fopen</code> restituisce <code>NULL</code> se l’apertura fallisce. Usa <code>fscanf</code> controllando il numero di conversioni, <code>fgets</code> per leggere righe e <code>fgetc</code> con una variabile <code>int</code> per poter distinguere <code>EOF</code>. Per blocchi binari usa i conteggi restituiti da <code>fread</code> e <code>fwrite</code>. Per accesso diretto, usa <code>fseek</code> e controlla il suo esito. Chiudi sempre il flusso aperto.</p>
+  <p><strong>Allenamento.</strong> Leggi interi da un file, inserisci quelli pari in una lista e poi scrivili in un secondo file. Prova un file vuoto, un file con un token invalido e un file che non si apre. Completa l’esercizio liberando tutti i nodi.</p>
+  <p><a href="9-struttureDatiDinamiche.pdf">09 · Strutture dati dinamiche</a> · <a href="10-file.pdf">10 · Gestione dei file</a></p>
+</section>
+<section id="python">
+  <h2>6. Python 3</h2>
+  <ul>
+    <li><strong>Tipi e input.</strong> <code>input()</code> restituisce una stringa. Converti con <code>int()</code> quando servono interi. <code>/</code> è divisione reale e <code>//</code> arrotonda verso il basso, anche per i negativi.</li>
+    <li><strong>Sequenze.</strong> Lo slicing <code>s[a:b:c]</code> esclude l’estremo <code>b</code>. <code>s[::-1]</code> inverte la sequenza; <code>s[::2]</code> prende gli indici pari. Le stringhe e le tuple sono immutabili, le liste si possono modificare.</li>
+    <li><strong>Riferimenti.</strong> Con <code>b = a</code> due nomi possono riferirsi alla stessa lista. <code>a.copy()</code> copia solo il livello esterno. Distingui metodi mutanti come <code>list.sort()</code> da funzioni che restituiscono una nuova lista come <code>sorted()</code>.</li>
+    <li><strong>Collezioni.</strong> Usa un dizionario per associare chiavi e valori, un insieme per elementi unici e controlli di appartenenza. <code>d.get(k, 0) + 1</code> è la base di un contatore. Una comprehension esprime una trasformazione con un eventuale filtro.</li>
+    <li><strong>Funzioni e file.</strong> Una funzione può restituire più risultati tramite una tupla. Usa <code>with open(...)</code> per chiudere il file automaticamente. L’iterazione sul file legge una riga per volta. Scrivere in modalità <code>"w"</code> tronca un file già esistente.</li>
+  </ul>
+  <h3>Esempio · contare le parole di un file</h3>
+  <pre><code>def frequenze(percorso):
+    conteggi = {}
+    with open(percorso, encoding="utf-8") as file:
+        for riga in file:
+            for parola in riga.lower().split():
+                conteggi[parola] = conteggi.get(parola, 0) + 1
+    return conteggi</code></pre>
+  <p><strong>Allenamento.</strong> Prova righe vuote, più spazi e parole ripetute con maiuscole. In questo esempio la punteggiatura rimane attaccata alle parole. Se la consegna chiede di scartarla, definisci la normalizzazione prima del conteggio.</p>
+  <p><a href="11-python.pdf">Dispensa 11 · Python</a></p>
+</section>
+<section id="piano">
+  <h2>Piano di ripasso</h2>
+  <ol>
+    <li><strong>Prima settimana.</strong> Conversioni e codifiche per tre giorni, poi programmi per la macchina con salti, contatori e confronti.</li>
+    <li><strong>Seconda settimana.</strong> Due giorni di correzione di codice C, tre di ricorsione, poi stringhe, liste e file.</li>
+    <li><strong>Terza settimana.</strong> Chiudi il ripasso C, fai due sessioni Python e svolgi prove complete a tempo negli ultimi quattro giorni. Parti dal testo della prova e verifica il codice dopo aver finito.</li>
+  </ol>
+</section>
+<section id="dispense">
+  <h2>Dispense del docente</h2>
+  <ul class="materials">
+  <li><a class="action" href="02-rappInformazione.pdf">02 · Rappresentazione dell’informazione <span>PDF</span></a></li>
+    <li><a class="action" href="03-elabInformazione.pdf">03 · Elaborazione dell’informazione <span>PDF</span></a></li>
+    <li><a class="action" href="04-introC.pdf">04 · Introduzione al C <span>PDF</span></a></li>
+    <li><a class="action" href="5-tipiDiDato.pdf">05 · Tipi di dato <span>PDF</span></a></li>
+    <li><a class="action" href="6-puntatori.pdf">06 · Puntatori <span>PDF</span></a></li>
+    <li><a class="action" href="7-funzioni.pdf">07 · Funzioni <span>PDF</span></a></li>
+    <li><a class="action" href="8-ricorsione.pdf">08 · Ricorsione <span>PDF</span></a></li>
+    <li><a class="action" href="9-struttureDatiDinamiche.pdf">09 · Strutture dati dinamiche <span>PDF</span></a></li>
+    <li><a class="action" href="10-file.pdf">10 · Gestione dei file <span>PDF</span></a></li>
+    <li><a class="action" href="11-python.pdf">11 · Python <span>PDF</span></a></li>
+  </ul>
+</section>
+    </article>
   </main>
   <script>
     const themeToggle = document.getElementById('theme-toggle');
