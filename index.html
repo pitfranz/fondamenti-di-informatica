@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="it">
 <head>
+<style>
+/* La navigazione resta su una riga. */
+body header > .wrap.bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+body header > .wrap.bar > h1 { flex: 0 0 auto; white-space: nowrap; }
+body header > .wrap.bar > .actions { display: flex; flex: 0 0 auto; flex-wrap: nowrap; }
+body header > .wrap.bar .action { flex-shrink: 0; white-space: nowrap; }
+body header > .wrap.bar .action:focus-visible { outline-offset: -3px; }
+</style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('header nav') ?? document.querySelector('nav.site-nav .wrap, header.topbar');
