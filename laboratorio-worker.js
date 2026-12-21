@@ -35,6 +35,8 @@ async function prepare(language) {
 const clangBase = "https://cdn.jsdelivr.net/npm/browsercc@0.1.1/dist/";
 let sysroot;
 let invocation;
+let compiledSource;
+let compiledModule;
 
 async function cInvocation() {
   let diagnostics = "";
@@ -57,6 +59,7 @@ async function cInvocation() {
 }
 
 async function compileC(source) {
+  if (compiledSource === source && compiledModule) return compiledModule;
   let diagnostics = "";
   const printErr = line => { diagnostics += line + "\n"; };
   sysroot ??= fetch(clangBase + "sysroot.tar").then(response => {
@@ -75,14 +78,22 @@ async function compileC(source) {
   clang.setUpSysroot(linker, files);
   linker.FS.writeFile(commands.compile.output, compiler.FS.readFile(commands.compile.output));
   if (linker.callMain(commands.link.args)) throw new Error(diagnostics || "Collegamento non riuscito.");
-  return WebAssembly.compile(linker.FS.readFile(commands.link.output));
+  const module = await WebAssembly.compile(linker.FS.readFile(commands.link.output));
+  compiledSource = source;
+  compiledModule = module;
+  return module;
+}
+
+function terminalInput(input) {
+  const normalized = input.replace(/\r\n?/g, "\n");
+  return normalized && !normalized.endsWith("\n") ? normalized + "\n" : normalized;
 }
 
 async function runC(module, input) {
   const stdout = capture();
   const stderr = capture();
   const fds = [
-    new wasi.OpenFile(new wasi.File(encoder.encode(input + "\n"))),
+    new wasi.OpenFile(new wasi.File(encoder.encode(terminalInput(input)))),
     new wasi.ConsoleStdout(stdout.write),
     new wasi.ConsoleStdout(stderr.write),
   ];
@@ -90,40 +101,46 @@ async function runC(module, input) {
   const instance = await WebAssembly.instantiate(module, {wasi_snapshot_preview1: process.wasiImport});
   const exit = process.start(instance);
   if (exit) throw new Error(stderr.text() || "Il programma è terminato con codice " + exit + ".");
-  return stdout.text();
+  return {output: stdout.text(), diagnostic: stderr.text()};
 }
 
 function runPython(code, input) {
   const stdout = capture();
   const stderr = capture();
-  const lines = input.replace(/\r\n?/g, "\n").split("\n");
+  const lines = terminalInput(input).split("\n");
+  lines.pop();
   let next = 0;
   python.setStdin({stdin: () => lines[next++]});
   python.setStdout({write: stdout.write});
   python.setStderr({write: stderr.write});
   const globals = python.runPython("dict(__name__='__main__')");
   try {
-    python.runPython(code, {globals});
+    const result = python.runPython(code, {globals});
+    result?.destroy?.();
   } finally {
     globals.destroy();
   }
-  return stdout.text();
+  return {output: stdout.text(), diagnostic: stderr.text()};
 }
 
 self.onmessage = async ({data: {language, code, inputs}}) => {
+  let preparing = true;
   try {
     await prepare(language);
+    preparing = false;
+    self.postMessage({phase: language === "c" ? "Compilazione C in corso…" : "Esecuzione Python in corso…"});
     const module = language === "c" ? await compileC(code) : undefined;
+    self.postMessage({phase: "Esecuzione in corso…"});
     for (const [index, input] of inputs.entries()) {
       try {
-        const output = language === "c" ? await runC(module, input) : runPython(code, input);
-        self.postMessage({index, output});
+        const result = language === "c" ? await runC(module, input) : runPython(code, input);
+        self.postMessage({index, ...result});
       } catch (error) {
         self.postMessage({index, error: String(error.message || error).slice(0, 4000)});
       }
     }
     self.postMessage({done: true});
   } catch (error) {
-    self.postMessage({fatal: String(error.message || error).slice(0, 4000)});
+    self.postMessage({fatal: String(error.message || error).slice(0, 4000), preparing});
   }
 };

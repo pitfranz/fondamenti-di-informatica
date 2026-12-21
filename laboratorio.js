@@ -10,6 +10,7 @@ const output = $("output");
 const status = $("status");
 const controls = [$("run"), $("step"), $("check"), $("reset")];
 const storagePrefix = "fondamenti-lab-" + language + "-";
+const selectionKey = storagePrefix + "selection";
 let selection = 0;
 let nextCase = 0;
 let worker;
@@ -57,6 +58,7 @@ function updateGrid() {
 function show(index) {
   if (active) stop("Esecuzione interrotta.");
   selection = index;
+  save(selectionKey, selection);
   nextCase = 0;
   const exercise = exercises[index];
   $("exercise-title").textContent = `${index + 1}. ${exercise.title}`;
@@ -84,7 +86,11 @@ for (const group of exerciseGroups) {
     button.type = "button";
     button.textContent = position + 1;
     button.title = exercise.title;
-    button.onclick = () => show(position);
+    button.onclick = () => {
+      show(position);
+      const title = $("exercise-title");
+      if (title.getBoundingClientRect().top > window.innerHeight) title.scrollIntoView({block: "start"});
+    };
     buttons.push(button);
     grid.append(button);
   }
@@ -95,6 +101,8 @@ for (const group of exerciseGroups) {
 function setBusy(busy) {
   controls.forEach(button => { button.disabled = busy; });
   $("stop").disabled = !busy;
+  editor.readOnly = busy;
+  stdin.readOnly = busy;
 }
 
 function stop(message) {
@@ -112,22 +120,40 @@ function normalize(text) {
 
 function receive({data}) {
   if (!active) return;
+  if (data.phase) {
+    status.textContent = data.phase;
+    return;
+  }
   if (data.fatal) {
-    stop("Avvio o compilazione non riusciti.");
+    if (data.preparing) {
+      stop("Impossibile caricare il motore. Controlla la connessione e riprova.");
+    } else {
+      clearTimeout(timer);
+      active = undefined;
+      setBusy(false);
+      status.textContent = "Compilazione non riuscita.";
+    }
     output.textContent = data.fatal;
     return;
   }
   if (data.done) {
     clearTimeout(timer);
-    const {mode, passed, tests} = active;
+    const {mode, passed, tests, hadError, stepIndex} = active;
     if (mode === "check" && passed === tests.length) {
       solved.add(selection);
       save(storagePrefix + "solved", [...solved]);
       updateGrid();
     }
-    status.textContent = mode === "run" ? "Esecuzione completata."
-      : mode === "step" ? "Caso di prova completato."
-      : `${passed} / ${tests.length} casi superati.`;
+    if (mode === "check") {
+      status.textContent = `${passed} / ${tests.length} casi superati.`;
+    } else if (hadError) {
+      status.textContent = "Il programma si è fermato con un errore.";
+    } else if (mode === "step") {
+      nextCase = (stepIndex + 1) % exercises[selection].cases.length;
+      status.textContent = passed ? "Caso di prova superato." : "Risultato diverso da quello atteso.";
+    } else {
+      status.textContent = "Esecuzione completata.";
+    }
     active = undefined;
     setBusy(false);
     return;
@@ -135,32 +161,32 @@ function receive({data}) {
   const {mode, tests} = active;
   const [input, expected] = tests[data.index];
   const actual = data.output ?? "";
+  const diagnostic = data.diagnostic?.trim();
+  if (data.error) active.hadError = true;
   if (mode === "run") {
-    output.textContent = data.error || actual || "Nessun output.";
+    output.textContent = [actual.trimEnd(), data.error || diagnostic].filter(Boolean).join("\n\n") || "Nessun output.";
     return;
   }
   const ok = !data.error && normalize(actual) === normalize(expected);
   if (ok) active.passed++;
-  const position = mode === "step" ? nextCase : data.index + 1;
-  output.textContent += `Caso ${position} · ${ok ? "superato" : "da correggere"}\nInput: ${input}\nAtteso: ${expected}\nOttenuto: ${data.error || actual.trim() || "(vuoto)"}\n\n`;
+  const position = (mode === "step" ? active.stepIndex : data.index) + 1;
+  output.textContent += `Caso ${position} · ${ok ? "superato" : "da correggere"}\nInput: ${input || "(vuoto)"}\nAtteso: ${expected || "(vuoto)"}\nOttenuto: ${actual.trim() || "(vuoto)"}\n`;
+  if (data.error || diagnostic) output.textContent += `${data.error || diagnostic}\n`;
+  output.textContent += "\n";
 }
 
 function execute(mode) {
   if (active) return;
   if (!worker) {
-    worker = new Worker("laboratorio-worker.js?v=3");
+    worker = new Worker("laboratorio-worker.js?v=4");
     worker.onmessage = receive;
     worker.onerror = () => stop("Errore nel motore di esecuzione. Riprova.");
   }
   const cases = exercises[selection].cases;
   let tests = cases;
   if (mode === "run") tests = [[stdin.value]];
-  if (mode === "step") {
-    tests = [cases[nextCase]];
-    nextCase = (nextCase + 1) % cases.length;
-    if (!nextCase) nextCase = cases.length;
-  }
-  active = {mode, tests, passed: 0};
+  if (mode === "step") tests = [cases[nextCase]];
+  active = {mode, tests, passed: 0, hadError: false, stepIndex: nextCase};
   output.textContent = "";
   status.textContent = "Esecuzione in corso. Il primo avvio carica il motore.";
   setBusy(true);
@@ -168,17 +194,21 @@ function execute(mode) {
   worker.postMessage({language, code: editor.value, inputs: tests.map(([input]) => input)});
 }
 
-editor.addEventListener("input", () => save(storagePrefix + selection, editor.value));
+editor.addEventListener("input", () => {
+  nextCase = 0;
+  save(storagePrefix + selection, editor.value);
+});
 $("run").onclick = () => execute("run");
 $("check").onclick = () => execute("check");
-$("step").onclick = () => {
-  if (nextCase === exercises[selection].cases.length) nextCase = 0;
-  execute("step");
-};
+$("step").onclick = () => execute("step");
 $("stop").onclick = () => stop("Esecuzione interrotta.");
 $("reset").onclick = () => {
   editor.value = starter;
+  nextCase = 0;
+  output.textContent = "";
+  status.textContent = "";
   save(storagePrefix + selection, starter);
   editor.focus();
 };
-show(0);
+const previous = read(selectionKey, 0);
+show(Number.isInteger(previous) && exercises[previous] ? previous : 0);
