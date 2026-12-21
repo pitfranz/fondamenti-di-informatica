@@ -148,7 +148,7 @@ function receive({data}) {
 function execute(mode) {
   if (active) return;
   if (!worker) {
-    worker = new Worker("laboratorio-worker.js");
+    worker = new Worker("laboratorio-worker.js?v=3");
     worker.onmessage = receive;
     worker.onerror = () => stop("Errore nel motore di esecuzione. Riprova.");
   }

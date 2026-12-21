@@ -32,6 +32,52 @@ async function prepare(language) {
   }
 }
 
+const clangBase = "https://cdn.jsdelivr.net/npm/browsercc@0.1.1/dist/";
+let sysroot;
+let invocation;
+
+async function cInvocation() {
+  let diagnostics = "";
+  const driver = await clang.Clang({
+    thisProgram: "clang",
+    printErr: line => { diagnostics += line + "\n"; },
+  });
+  driver.FS.writeFile("main.c", "");
+  driver.FS.mkdirTree("/lib/wasm32-wasi");
+  driver.FS.writeFile("/lib/wasm32-wasi/crt1-command.o", new Uint8Array());
+  const exit = driver.callMain(["-x", "c", "-std=c17", "-Wall", "-Wextra", "main.c", "-###"]);
+  function command(marker) {
+    const line = diagnostics.split("\n").find(item => item.includes(marker));
+    const args = [...(line || "").matchAll(/"([^"]*)"/g)].map(match => match[1]).slice(1);
+    if (!args.includes("-o")) throw new Error(diagnostics || "Comando del compilatore non disponibile.");
+    return {args, output: args[args.indexOf("-o") + 1]};
+  }
+  if (exit) throw new Error(diagnostics);
+  return {compile: command('"-cc1"'), link: command("wasm-ld")};
+}
+
+async function compileC(source) {
+  let diagnostics = "";
+  const printErr = line => { diagnostics += line + "\n"; };
+  sysroot ??= fetch(clangBase + "sysroot.tar").then(response => {
+    if (!response.ok) throw new Error("Impossibile scaricare le librerie del compilatore.");
+    return response.arrayBuffer();
+  });
+  invocation ??= cInvocation();
+  const [files, commands, compiler, linker] = await Promise.all([
+    sysroot, invocation,
+    clang.Clang({thisProgram: "clang", printErr}),
+    clang.LLD({thisProgram: "wasm-ld", printErr}),
+  ]);
+  clang.setUpSysroot(compiler, files);
+  compiler.FS.writeFile("main.c", source);
+  if (compiler.callMain(commands.compile.args)) throw new Error(diagnostics || "Compilazione non riuscita.");
+  clang.setUpSysroot(linker, files);
+  linker.FS.writeFile(commands.compile.output, compiler.FS.readFile(commands.compile.output));
+  if (linker.callMain(commands.link.args)) throw new Error(diagnostics || "Collegamento non riuscito.");
+  return WebAssembly.compile(linker.FS.readFile(commands.link.output));
+}
+
 async function runC(module, input) {
   const stdout = capture();
   const stderr = capture();
@@ -67,12 +113,7 @@ function runPython(code, input) {
 self.onmessage = async ({data: {language, code, inputs}}) => {
   try {
     await prepare(language);
-    let module;
-    if (language === "c") {
-      const result = await clang.compile({source: code, fileName: "main.c", flags: ["--driver-mode=gcc", "-std=c17", "-Wall", "-Wextra"]});
-      if (!result.module) throw new Error(result.compileOutput || "Compilazione non riuscita.");
-      module = result.module;
-    }
+    const module = language === "c" ? await compileC(code) : undefined;
     for (const [index, input] of inputs.entries()) {
       try {
         const output = language === "c" ? await runC(module, input) : runPython(code, input);
