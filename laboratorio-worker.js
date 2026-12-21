@@ -69,7 +69,7 @@ self.onmessage = async ({data: {language, code, inputs}}) => {
     await prepare(language);
     let module;
     if (language === "c") {
-      const result = await clang.compile({source: code, fileName: "main.c", flags: ["-std=c17", "-Wall", "-Wextra"]});
+      const result = await clang.compile({source: code, fileName: "main.c", flags: ["--driver-mode=gcc", "-std=c17", "-Wall", "-Wextra"]});
       if (!result.module) throw new Error(result.compileOutput || "Compilazione non riuscita.");
       module = result.module;
     }
