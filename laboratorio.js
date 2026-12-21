@@ -198,6 +198,40 @@ editor.addEventListener("input", () => {
   nextCase = 0;
   save(storagePrefix + selection, editor.value);
 });
+let releaseTab = false;
+editor.addEventListener("blur", () => { releaseTab = false; });
+editor.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    releaseTab = true;
+    return;
+  }
+  const canLeave = releaseTab;
+  releaseTab = false;
+  if (event.key !== "Tab" || canLeave || editor.readOnly || event.ctrlKey || event.altKey || event.metaKey) return;
+  event.preventDefault();
+
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const text = editor.value;
+  const indent = "    ";
+  if (!event.shiftKey && start === end) {
+    editor.setRangeText(indent, start, end, "end");
+  } else {
+    const firstLine = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+    const selectedEnd = end > start && text[end - 1] === "\n" ? end - 1 : end;
+    const nextBreak = text.indexOf("\n", selectedEnd);
+    const lastLine = nextBreak === -1 ? text.length : nextBreak;
+    const lines = text.slice(firstLine, lastLine).split("\n");
+    const replacement = lines.map(line => event.shiftKey ? line.replace(/^(?:\t| {1,4})/, "") : indent + line);
+    editor.setRangeText(replacement.join("\n"), firstLine, lastLine, "select");
+    if (start === end) {
+      const removed = lines[0].length - replacement[0].length;
+      const caret = Math.max(firstLine, start - removed);
+      editor.setSelectionRange(caret, caret);
+    }
+  }
+  editor.dispatchEvent(new Event("input", {bubbles: true}));
+});
 $("run").onclick = () => execute("run");
 $("check").onclick = () => execute("check");
 $("step").onclick = () => execute("step");
