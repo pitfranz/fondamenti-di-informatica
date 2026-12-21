@@ -74,10 +74,10 @@ async function compileC(source) {
   ]);
   clang.setUpSysroot(compiler, files);
   compiler.FS.writeFile("main.c", source);
-  if (compiler.callMain(commands.compile.args)) throw new Error(diagnostics || "Compilazione non riuscita.");
+  if (compiler.callMain([...commands.compile.args])) throw new Error(diagnostics || "Compilazione non riuscita.");
   clang.setUpSysroot(linker, files);
   linker.FS.writeFile(commands.compile.output, compiler.FS.readFile(commands.compile.output));
-  if (linker.callMain(commands.link.args)) throw new Error(diagnostics || "Collegamento non riuscito.");
+  if (linker.callMain([...commands.link.args])) throw new Error(diagnostics || "Collegamento non riuscito.");
   const module = await WebAssembly.compile(linker.FS.readFile(commands.link.output));
   compiledSource = source;
   compiledModule = module;
